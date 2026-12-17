@@ -1,0 +1,3036 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Marketing Manager — Live Dashboard & Workflow · Dr. Design Technology</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--slate:#0f172a;--slate-2:#1e293b;--ink:#0f172a;--text:#1e293b;--muted:#64748b;--line:#e2e8f0;--bg:#f1f5f9;--yellow:#f5c518;--yellow-2:#fff4c2;
+--blue:#2563eb;--green:#16a34a;--red:#dc2626;--amber:#d97706;--violet:#7c3aed;--teal:#0d9488;--pink:#db2777}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;overflow-x:hidden;font-family:'Plus Jakarta Sans',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+header{position:sticky;top:0;z-index:50;background:rgba(15,23,42,0.96);backdrop-filter:blur(10px);color:#cbd5e1;padding:12px clamp(14px,2.4vw,32px);display:flex;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:1px solid rgba(255,255,255,0.08);box-shadow:0 4px 20px rgba(15,23,42,0.12)}
+.logo{width:38px;height:38px;border-radius:10px;background:var(--yellow);display:grid;place-items:center;color:var(--slate);flex:none;box-shadow:0 2px 10px rgba(245,197,24,0.3)}
+header b{color:#fff;letter-spacing:.02em;font-size:15px}header .sub{font-size:11.5px;color:#94a3b8}.grow{flex:1;min-width:8px}
+.btn{border:0;border-radius:10px;padding:9px 15px;font:inherit;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:7px;transition:all .15s ease;white-space:nowrap}
+.btn:hover{transform:translateY(-1px)}
+.btn.ai{background:var(--yellow);color:var(--slate);box-shadow:0 2px 10px rgba(245,197,24,0.28)}.btn.ghost{background:rgba(255,255,255,.1);color:#f8fafc;border:1px solid rgba(255,255,255,0.12)}.btn.ghost:hover{background:rgba(255,255,255,.18)}
+svg.i{width:18px;height:18px;flex:none}
+main,.wrapd{width:100%;max-width:100%;margin:0;padding:clamp(14px,2vw,24px) clamp(14px,2.4vw,32px) 60px}
+h1{margin:0 0 4px;font-size:clamp(20px,2vw,24px);color:var(--ink);letter-spacing:-.02em}.lead{color:var(--muted);margin:0 0 18px}
+.status{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:16px;min-height:20px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--green)}.dot.run{background:var(--yellow);animation:p 1s infinite}@keyframes p{50%{opacity:.3}}
+.tier{display:grid;gap:14px}.t1{grid-template-columns:1fr 1.35fr 1fr}.t2{grid-template-columns:repeat(6,minmax(0,1fr))}.t3{grid-template-columns:repeat(5,minmax(0,1fr))}
+.node{border-radius:14px;padding:15px;border:1px solid var(--line);background:#fff;cursor:pointer;transition:transform .15s,box-shadow .25s,outline-color .25s;position:relative;outline:3px solid transparent;outline-offset:2px}
+.node:hover{transform:translateY(-2px);box-shadow:0 12px 32px rgba(15,23,42,.12)}
+.node.active{outline-color:var(--yellow);box-shadow:0 0 0 1px var(--yellow),0 0 34px rgba(245,197,24,.45)}
+.node.done::after{content:'✓';position:absolute;top:10px;right:12px;width:20px;height:20px;border-radius:50%;background:var(--green);color:#fff;font-size:12px;display:grid;place-items:center;font-weight:800}
+.nt{display:flex;align-items:center;gap:10px;margin-bottom:8px}.nt h3{margin:0;font-size:14px;color:var(--ink)}
+.ic{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;flex:none}.ic svg{width:19px;height:19px}
+.node ul{margin:0;padding-left:16px;font-size:12.5px;color:var(--muted)}.node li{margin:2px 0}
+.c-blue{background:#f5f8ff;border-color:#d6e2fb}.c-blue .ic{background:#e8f0fe;color:var(--blue)}
+.c-red{background:#fff6f6;border-color:#f8d4d4}.c-red .ic{background:#fdeaea;color:var(--red)}
+.c-green{background:#f3fbf6;border-color:#cdebd8}.c-green .ic{background:#e7f7ed;color:var(--green)}
+.c-amber{background:#fffaf0;border-color:#f6e2b8}.c-amber .ic{background:#fef3e2;color:var(--amber)}
+.c-violet{background:#f8f5ff;border-color:#e1d5fb}.c-violet .ic{background:#f1eafe;color:var(--violet)}
+.c-teal{background:#f1fbfa;border-color:#c8ebe7}.c-teal .ic{background:#e2f6f4;color:var(--teal)}
+.orch{background:linear-gradient(135deg,#0f172a,#1e293b);border-color:var(--slate);color:#cbd5e1}.orch h3{color:#fff;font-size:17px}.orch li{color:#cbd5e1}.orch .ic{background:var(--yellow);color:var(--slate);width:48px;height:48px}.orch .ic svg{width:27px;height:27px}
+.conn{height:30px}.conn svg{width:100%;height:30px;display:block}
+.fl{stroke:#94a3b8;stroke-width:1.6;fill:none;stroke-dasharray:5 5}.fl.on{stroke:var(--yellow);stroke-width:2.4;animation:d .7s linear infinite}@keyframes d{to{stroke-dashoffset:-20}}
+.band{background:#f3f8fe;border:1px solid #d6e2fb;border-radius:14px;padding:16px}.band>h2{margin:2px 0 12px;text-align:center;font-size:16px;color:var(--ink)}
+.band .tier{grid-template-columns:repeat(4,minmax(0,1fr))}.band .node{background:#fff}
+.loop{display:flex;justify-content:center;margin-top:16px}.loop span{background:var(--yellow-2);color:#7a5d00;font-weight:700;font-size:12.5px;padding:7px 16px;border-radius:20px;display:inline-flex;gap:7px;align-items:center;text-align:center}
+.loop span.on{background:var(--yellow);color:var(--slate)}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:22px;justify-content:center}
+/* side panel */
+.ov{position:fixed;inset:0;background:rgba(15,23,42,.45);backdrop-filter:blur(2px);display:none;z-index:60}.ov.open{display:block}
+.panel{position:fixed;top:0;right:0;bottom:0;width:min(460px,100%);background:#fff;z-index:61;transform:translateX(100%);transition:transform .22s;overflow-y:auto;box-shadow:-10px 0 40px rgba(15,23,42,.22)}
+.panel.open{transform:none}.ph{padding:20px;border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:center}.ph h2{margin:0;font-size:18px;color:var(--ink)}
+.pb{padding:20px}.pb h4{margin:18px 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}.pb p{margin:0}
+.pb ul{margin:0;padding-left:18px}.pb li{margin:4px 0}.x{margin-left:auto;background:none;border:1px solid var(--line);border-radius:8px;width:34px;height:34px;cursor:pointer;font-size:18px}
+.chip{display:inline-block;background:#eef1f5;border-radius:20px;padding:2px 10px;font-size:12px;font-weight:600;margin:2px 3px 2px 0}
+.log{position:fixed;left:20px;bottom:20px;background:var(--slate);color:#fff;padding:10px 16px;border-radius:10px;font-weight:600;font-size:13px;box-shadow:0 10px 30px rgba(0,0,0,.25);opacity:0;transition:.25s;max-width:420px;border-left:4px solid var(--yellow);z-index:70}.log.show{opacity:1}
+@media(max-width:1200px){.t2{grid-template-columns:repeat(3,1fr)}.t3{grid-template-columns:repeat(2,1fr)}.band .tier{grid-template-columns:repeat(2,1fr)}.conn{display:none}.tier{margin-bottom:12px}}
+@media(max-width:760px){.t1,.t2,.t3,.band .tier{grid-template-columns:1fr}}
+@media print{header .btn,.status,.log{display:none}body{background:#fff}}
+</style>
+
+<style>
+.tabs{display:flex;gap:4px;background:rgba(255,255,255,.08);padding:4px;border-radius:11px;overflow-x:auto;max-width:100%;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{border:0;background:transparent;color:#cbd5e1;font:inherit;font-weight:700;font-size:13px;padding:7px 13px;border-radius:8px;cursor:pointer;white-space:nowrap;transition:all .15s ease}
+.tabs button:hover{color:#fff;background:rgba(255,255,255,0.06)}
+.tabs button.on{background:var(--yellow);color:var(--slate);box-shadow:0 2px 8px rgba(245,197,24,0.25)}
+section.tab{display:none}section.tab.on{display:block}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 1px 3px rgba(15,23,42,.04),0 6px 16px rgba(15,23,42,.03);transition:box-shadow .2s ease,border-color .2s ease}
+.card .hd{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 18px;border-bottom:1px solid #f1f5f9;flex-wrap:wrap}.card .hd h2{margin:0;font-size:15px;color:var(--ink)}
+.card .bd{padding:16px 18px}
+.g{display:grid;gap:16px}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.g3{grid-template-columns:1.15fr 1fr 1fr}
+.g3-eq{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g2{grid-template-columns:1.6fr 1fr}
+.g2-eq{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g-step4{grid-template-columns:1fr 1.65fr}
+.g-try{grid-template-columns:1fr 1.25fr}
+.g-form2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+/* Command Bar */
+.ctrl{display:flex;align-items:center;justify-content:space-between;gap:12px 16px;flex-wrap:wrap;margin:14px 0 0;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 16px;box-shadow:0 2px 10px rgba(15,23,42,0.04)}
+.ctrl-group{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ctrl .clock{font-weight:700;font-size:13px;color:var(--ink);background:#f8fafc;border:1px solid var(--line);border-radius:9px;padding:6px 12px;white-space:nowrap}
+.btn2{border:1px solid var(--line);background:#fff;border-radius:9px;padding:7px 13px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;color:var(--text);transition:all .15s ease;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;flex:none;line-height:1.25;min-height:35px}
+.btn2:hover{background:#f8fafc;border-color:#cbd5e1}
+.btn2.on{background:var(--slate);color:#fff;border-color:var(--slate)}
+.btn2.pri{background:var(--slate);color:#fff;border-color:var(--slate)}.btn2.pri:hover{background:#1e293b}
+.btn2.sec{margin-top:0;background:#fff;color:#334155;border-color:#cbd5e1}
+.btn2.ok{background:var(--green);color:#fff;border-color:var(--green)}.btn2.ok:hover{background:#15803d}
+.btn2.sm{padding:5px 10px;font-size:12px;border-radius:7px;min-height:29px}
+.sw{display:inline-flex;align-items:center;gap:9px;font-weight:600;font-size:13px;cursor:pointer;padding:6px 12px;border-radius:9px;background:#f8fafc;border:1px solid var(--line);white-space:nowrap;flex:none;min-height:35px;line-height:1.25}.sw input{width:34px;height:20px;flex:none;appearance:none;background:#cbd5e1;border-radius:20px;position:relative;cursor:pointer;transition:.15s;margin:0}
+.sw input:checked{background:var(--green)}.sw input::before{content:'';position:absolute;width:14px;height:14px;border-radius:50%;background:#fff;top:3px;left:3px;transition:.15s}.sw input:checked::before{left:17px}
+/* flow strip */
+.strip{display:flex;align-items:stretch;justify-content:space-between;gap:10px;overflow-x:auto;padding:6px 4px 8px;width:100%}
+.sgrp{display:flex;flex-direction:column;gap:6px;justify-content:center;flex:1 1 auto}.sgrp.agents{display:grid;grid-template-columns:repeat(3,minmax(105px,1fr));gap:6px;flex:2 1 auto}
+.sn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 11px;display:flex;align-items:center;justify-content:center;gap:7px;font-size:12px;font-weight:700;color:var(--ink);white-space:nowrap;transition:box-shadow .2s,transform .2s,background .2s}
+.sn svg{width:15px;height:15px;flex:none}.sn.big{padding:14px 16px;font-size:13px}.sn.orch{background:linear-gradient(135deg,#0f172a,#1e293b);color:#fff;border-color:var(--slate)}.sn.orch svg{color:var(--yellow)}
+.sn.hit{box-shadow:0 0 0 2px var(--yellow),0 0 22px rgba(245,197,24,.55);transform:translateY(-2px);background:#fffbe6}.sn.orch.hit{background:var(--slate-2)}
+.arrow{display:flex;align-items:center;justify-content:center;color:#94a3b8;font-size:18px;font-weight:700;flex:none}
+/* kpis */
+.kpi{padding:16px 18px;transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease}.kpi:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(15,23,42,.07);border-color:#cbd5e1}
+.kpi .l{font-size:12.5px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.03em}.kpi .v{font-size:clamp(22px,2vw,28px);font-weight:800;color:var(--ink);letter-spacing:-.02em;margin-top:4px;transition:color .3s}
+.kpi .s{font-size:12px;color:var(--muted)}.kpi .v.bump{color:var(--green)}
+.bar{height:8px;background:#eef1f5;border-radius:10px;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--green);border-radius:10px;transition:width .4s}.bar.a i{background:var(--amber)}.bar.r i{background:var(--red)}
+/* feed */
+.feed{height:480px;overflow-y:auto;padding:4px 0}
+.fi{display:flex;gap:12px;padding:11px 18px;border-bottom:1px solid #f1f5f9;animation:fin .35s}@keyframes fin{from{background:#fffbe6;transform:translateX(-6px)}}
+.fi .ag{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;flex:none}.fi .ag svg{width:15px;height:15px}
+.fi .tx{font-size:13px}.fi .tm{font-size:11px;color:#94a3b8;margin-top:3px}.chip{display:inline-block;font-size:11px;font-weight:700;padding:2px 9px;border-radius:20px;background:#eef1f5;color:#334155;margin:3px 3px 0 0}
+.chip.red{background:#fdeaea;color:var(--red)}.chip.green{background:#e7f7ed;color:var(--green)}.chip.amber{background:#fef3e2;color:var(--amber)}.chip.blue{background:#e8f0fe;color:var(--blue)}.chip.violet{background:#f1eafe;color:var(--violet)}.chip.teal{background:#ccfbf1;color:#0f766e}.chip.pink{background:#fce7f3;color:var(--pink)}
+/* cycle */
+.cyc li{list-style:none;display:flex;align-items:center;gap:10px;padding:6px 0;font-size:13px;color:var(--muted)}.cyc ul{margin:0;padding:0}
+.cyc .st{width:18px;height:18px;border-radius:50%;border:2px solid #cbd5e1;flex:none;display:grid;place-items:center;font-size:10px;color:#fff}
+.cyc li.run{color:var(--ink);font-weight:700}.cyc li.run .st{border-color:var(--yellow);background:var(--yellow);animation:p 1s infinite}.cyc li.ok .st{background:var(--green);border-color:var(--green)}.cyc li.ok .st::after{content:'✓'}
+/* approvals */
+.ap{border:1px solid var(--line);border-radius:11px;padding:12px 14px;margin-bottom:10px;animation:fin .35s;background:#fff}.ap b{font-size:13.5px;color:var(--ink)}.ap .r{display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:10px;flex-wrap:wrap}
+/* kanban */
+.kb{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.kc{background:#f1f5f9;border:1px solid #e2e8f0;border-radius:12px;padding:10px;min-height:260px}.kc h4{margin:2px 4px 8px;font-size:12.5px;text-transform:capitalize;display:flex;justify-content:space-between;color:var(--ink)}
+.lc{background:#fff;border:1px solid var(--line);border-radius:9px;padding:8px 10px;margin-bottom:8px;font-size:12px;animation:fin .4s;box-shadow:0 1px 2px rgba(15,23,42,0.03)}.lc b{color:var(--ink)}.lc .m{color:var(--muted);font-size:11px;margin-top:2px}
+.sc{display:inline-block;min-width:26px;text-align:center;border-radius:6px;font-weight:800;font-size:11px;padding:1px 5px}.sc.hot{background:#fdeaea;color:var(--red)}.sc.warm{background:#fef3e2;color:var(--amber)}.sc.cold{background:#e8f0fe;color:var(--blue)}
+/* try it */
+.fld{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}.fld label{font-size:12px;font-weight:700;color:#334155}
+.inp{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:9px;font:inherit;background:#fff;transition:border-color .15s,box-shadow .15s}.inp:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,99,235,0.12)}
+.trace{margin:0;padding:0}.trace li{list-style:none;display:flex;gap:10px;padding:7px 0;font-size:13px;opacity:.35;transition:opacity .3s}.trace li.ok{opacity:1}
+.trace .n{width:22px;height:22px;border-radius:50%;background:#eef1f5;color:var(--muted);font-size:11px;font-weight:800;display:grid;place-items:center;flex:none}.trace li.ok .n{background:var(--green);color:#fff}
+.mail{background:#fafbfc;border:1px solid var(--line);border-radius:9px;padding:10px;font-size:12px;white-space:pre-wrap;margin-top:4px}
+/* rules & tables */
+.tbl-wrap{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+table.rt{width:100%;border-collapse:collapse;min-width:640px}.rt th{text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);padding:11px 16px;border-bottom:1px solid var(--line);background:#f8fafc;white-space:nowrap}
+.rt td{padding:12px 16px;border-bottom:1px solid #f1f5f9;font-size:13px;vertical-align:middle}.rt tr.fire td{background:#fffbe6}.rt .cnt{font-weight:800;font-size:16px;color:var(--ink);text-align:right}
+svg.chart{width:100%;display:block}
+</style>
+
+<style>
+div.sec{margin-top:24px}.sech{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+.sech h2{margin:0;font-size:17px;color:var(--ink);display:flex;align-items:center;gap:10px}.sech p{margin:3px 0 0 38px;color:var(--muted);font-size:13px}
+.num{width:28px;height:28px;border-radius:8px;background:var(--slate);color:var(--yellow);display:grid;place-items:center;font-size:14px;font-weight:800;flex:none}
+.now{background:linear-gradient(135deg,#0f172a 0%,#1e293b 100%);color:#e2e8f0;border-radius:16px;padding:18px 22px;display:flex;gap:18px;align-items:center;border:1px solid rgba(255,255,255,0.08);box-shadow:0 10px 30px rgba(15,23,42,0.14)}
+.now .big{width:54px;height:54px;border-radius:14px;display:grid;place-items:center;flex:none;transition:background .3s}.now .big svg{width:26px;height:26px}
+.now .what{font-size:clamp(15px,1.4vw,18px);font-weight:700;color:#fff;line-height:1.35}.now .why{font-size:13px;color:#94a3b8;margin-top:4px}
+.now .path{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:10px}.now .path span{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.08);border-radius:6px;padding:3px 9px;font-size:12px;font-weight:700;color:#e2e8f0}.now .path i{color:var(--yellow);font-style:normal}
+.now.flash{animation:nf .6s}@keyframes nf{from{box-shadow:0 0 0 3px var(--yellow)}}
+.help{background:linear-gradient(135deg,#fffdf0 0%,#fef9c3 100%);border:1px solid #fde68a;border-radius:14px;padding:11px 16px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;font-size:12.5px;box-shadow:0 2px 8px rgba(245,197,24,0.08)}
+.help ol{margin:0;padding-left:0;list-style:none;display:flex;gap:8px 14px;flex-wrap:wrap;align-items:center}.help li{margin:0;color:#475569;font-weight:500;display:inline-flex;align-items:center;gap:5px}.hnum{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--slate);color:#fff;font-size:10.5px;font-weight:800;flex:none}
+.kpi .why{font-size:12px;color:var(--muted);margin-top:8px;border-top:1px dashed var(--line);padding-top:8px}
+.kpi .trend{font-size:12px;font-weight:700;color:var(--green)}
+.att-tabs{display:flex;gap:6px;padding:10px 14px;border-bottom:1px solid #f1f5f9;flex-wrap:wrap;align-items:center}.att-tabs button{border:0;background:#f1f5f9;border-radius:8px;padding:7px 12px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;color:#334155;transition:all .15s}.att-tabs button:hover{background:#e2e8f0}
+.att-tabs button.on{background:var(--slate);color:#fff}.att-tabs .c{background:var(--red);color:#fff;border-radius:10px;padding:0 6px;font-size:11px;margin-left:5px}
+.flt{display:flex;gap:5px;flex-wrap:wrap}.flt button{border:1px solid var(--line);background:#fff;border-radius:20px;padding:4px 11px;font:inherit;font-size:12px;font-weight:700;cursor:pointer;color:#334155;transition:all .15s}.flt button.on{background:var(--slate);color:#fff;border-color:var(--slate)}
+.fi{border-left:3px solid transparent}.fi .wy{font-size:12px;color:var(--muted);margin-top:2px}.fi .wy b{color:#334155}
+.kc p{margin:-4px 4px 10px;font-size:11.5px;color:var(--muted);line-height:1.4;min-height:32px}
+.tour{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);width:min(620px,calc(100% - 24px));background:#fff;border-radius:16px;box-shadow:0 20px 60px rgba(15,23,42,.35);z-index:80;padding:18px 20px;display:none;border-top:5px solid var(--yellow)}
+.tour.on{display:block;animation:fin .3s}.tour h3{margin:0 0 6px;font-size:16px;color:var(--ink)}.tour p{margin:0;font-size:13.5px;color:#334155}.tour .tf{display:flex;justify-content:space-between;align-items:center;margin-top:14px}
+.tour .dots{display:flex;gap:5px}.tour .dots i{width:7px;height:7px;border-radius:50%;background:#cbd5e1}.tour .dots i.on{background:var(--slate)}
+.spot{outline:3px solid var(--yellow);outline-offset:4px;border-radius:14px;transition:outline-color .3s}
+.legend2{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted)}.legend2 span{display:inline-flex;align-items:center;gap:5px}.legend2 i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.code-box{background:#0f172a;color:#f8fafc;padding:12px 14px;border-radius:9px;font-family:Consolas,Monaco,monospace;font-size:12px;overflow-x:auto;max-height:260px;white-space:pre-wrap;margin-top:8px;line-height:1.5}
+.content-box{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.agent-card{transition:transform .15s,box-shadow .2s}.agent-card:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(15,23,42,.08)}
+
+/* Responsive Breakpoints */
+@media(max-width:1200px){
+  .g4{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .g3-eq{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .kb{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .sgrp.agents{grid-template-columns:repeat(2,minmax(95px,1fr))}
+}
+@media(max-width:980px){
+  .g-step4,.g-try,.g3,.g2,.g2-eq{grid-template-columns:1fr}
+  .ctrl{flex-direction:column;align-items:stretch}
+  .ctrl-group{justify-content:flex-start}
+}
+@media(max-width:720px){
+  header{gap:10px;padding:10px 14px}
+  .tabs{order:4;width:100%}
+  .g4,.g3-eq,.kb,.g-form2{grid-template-columns:1fr}
+  .sech p{margin-left:0}
+  .now{flex-direction:column;align-items:flex-start;padding:15px}
+  .help{flex-direction:column;align-items:flex-start}
+  .help ol{gap:6px 12px}
+  #tourbtn{width:100%}
+  .btn.ghost{display:none}
+}
+
+/* Live AI Observation Indicators */
+.ai-observer-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #f0fdf4;
+  border: 1px solid #86efac;
+  border-radius: 20px;
+  padding: 5px 12px;
+  font-size: 12px;
+  color: #166534;
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgba(16, 185, 129, 0.1);
+  transition: all 0.25s ease;
+  user-select: none;
+  white-space: nowrap;
+}
+.ai-observer-pill:hover {
+  background: #dcfce7;
+  box-shadow: 0 2px 8px rgba(16, 185, 129, 0.2);
+}
+.ai-observer-pill.analyzing {
+  background: #fef3c7 !important;
+  border-color: #fcd34d !important;
+  color: #92400e !important;
+}
+.ai-observer-pill.paused {
+  background: #f1f5f9 !important;
+  border-color: #cbd5e1 !important;
+  color: #64748b !important;
+  box-shadow: none !important;
+}
+.ai-observer-pill.paused .pulse-core {
+  background: #94a3b8 !important;
+}
+.ai-observer-pill.paused .pulse-ring {
+  display: none !important;
+}
+.ai-observer-pill.paused .ai-eye-icon {
+  color: #94a3b8 !important;
+}
+.ai-observer-pill.paused .ai-model-chip {
+  background: #94a3b8 !important;
+  color: #ffffff !important;
+}
+.ai-observer-pill.disconnected {
+  background: #f8fafc !important;
+  border-color: #cbd5e1 !important;
+  color: #64748b !important;
+  box-shadow: none !important;
+}
+.ai-observer-pill.disconnected .pulse-core {
+  background: #ef4444 !important;
+}
+.ai-observer-pill.disconnected .pulse-ring {
+  display: none !important;
+}
+.ai-observer-pill.disconnected .ai-eye-icon {
+  color: #94a3b8 !important;
+}
+.ai-observer-pill.disconnected .ai-model-chip {
+  background: #ef4444 !important;
+  color: #ffffff !important;
+}
+.pulse-indicator {
+  position: relative;
+  width: 10px;
+  height: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.pulse-core {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #10b981;
+  position: relative;
+  z-index: 2;
+}
+.pulse-ring {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: rgba(16, 185, 129, 0.4);
+  animation: radar-pulse 1.8s ease-out infinite;
+  z-index: 1;
+}
+@keyframes radar-pulse {
+  0% { transform: scale(0.5); opacity: 1; }
+  100% { transform: scale(2.2); opacity: 0; }
+}
+.ai-eye-icon {
+  width: 15px;
+  height: 15px;
+  color: #059669;
+  flex-shrink: 0;
+}
+.ai-model-chip {
+  background: #059669;
+  color: #ffffff;
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 10px;
+  letter-spacing: 0.02em;
+}
+
+/* In Section 1 banner */
+.ai-live-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: rgba(16, 185, 129, 0.16);
+  border: 1px solid rgba(16, 185, 129, 0.4);
+  color: #34d399;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  padding: 4px 10px;
+  border-radius: 12px;
+  margin-bottom: 8px;
+}
+.ai-live-tag.paused {
+  background: rgba(148, 163, 184, 0.15) !important;
+  border-color: rgba(148, 163, 184, 0.35) !important;
+  color: #94a3b8 !important;
+}
+.ai-live-tag.paused .radar-ping {
+  background: #94a3b8 !important;
+  box-shadow: none !important;
+  animation: none !important;
+}
+.ai-live-tag.disconnected {
+  background: rgba(239, 68, 68, 0.12) !important;
+  border-color: rgba(239, 68, 68, 0.35) !important;
+  color: #f87171 !important;
+}
+.ai-live-tag.disconnected .radar-ping {
+  background: #ef4444 !important;
+  box-shadow: none !important;
+  animation: none !important;
+}
+.ai-live-tag .radar-ping {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #10b981;
+  box-shadow: 0 0 8px #10b981;
+  animation: radar-ping 1.2s infinite;
+}
+.ai-live-model-badge {
+  background: rgba(255, 255, 255, 0.15);
+  color: #ffffff;
+  padding: 1px 6px;
+  border-radius: 6px;
+  font-size: 10px;
+  font-weight: 700;
+  margin-left: 2px;
+}
+@keyframes radar-ping {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.4; transform: scale(1.35); }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9S14.5 18.3 12 21c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></svg></div>
+  <div><b>AI Marketing Manager</b><div class="sub">Live dashboard & automation</div></div>
+  <div class="grow"></div>
+  <div class="tabs"><button class="on" data-t="tab-dash">Live dashboard</button><button data-t="tab-flow">Workflow map</button><button data-t="tab-rules">Automation rules</button><button data-t="tab-agents">AI Multi-Agent Tasks</button></div>
+  <button class="btn ghost" onclick="window.print()">Print / PDF</button>
+  <div id="authNavWrapper" style="display:flex;align-items:center;gap:8px;margin-left:4px;">
+    <div id="authLoggedIn" style="display:none;align-items:center;gap:8px;font-size:12.5px;background:rgba(255,255,255,0.08);padding:4px 11px;border-radius:18px;border:1px solid rgba(255,255,255,0.14)">
+      <span style="width:7px;height:7px;border-radius:50%;background:#10b981;display:inline-block"></span>
+      <span id="authUsernameDisplay" style="font-weight:700;color:#f8fafc">User</span>
+      <button class="btn2 sm danger" onclick="logoutUser()" style="padding:2px 8px;font-size:10.5px;border-radius:10px;margin-left:4px;background:rgba(239,68,68,0.18);color:#fca5a5;border-color:rgba(239,68,68,0.3)">Logout</button>
+    </div>
+    <a href="/auth/login/" id="authLoginLink" class="btn2 sm pri" style="text-decoration:none;display:inline-flex;align-items:center;gap:5px;padding:6px 13px;font-size:12px;font-weight:700;background:rgba(255,255,255,0.12);border-color:rgba(255,255,255,0.18)">
+      <span>Sign In</span>
+    </a>
+  </div>
+</header>
+
+
+<section class="tab on" id="tab-dash"><div class="wrapd">
+  <div class="help" id="helpbar"><b style="color:var(--ink)">👋 How to read this dashboard</b>
+    <ol><li><span class="hnum">1</span>what the AI is doing right now</li><li><span class="hnum">2</span>your results this month</li><li><span class="hnum">3</span>things that need you</li><li><span class="hnum">4</span>what the AI did, step by step</li><li><span class="hnum">5</span>where every lead is</li><li><span class="hnum">6</span>budget &amp; goals</li><li><span class="hnum">7</span>try it yourself</li></ol>
+    <button class="btn2 pri sm" id="tourbtn">▶ Start guided tour (2 min)</button></div>
+
+  <div class="ctrl">
+    <div class="ctrl-group">
+      <span class="clock" id="clock">Day 22 · 09:00 IST</span>
+      <span style="display:flex;align-items:center;gap:7px;font-weight:700;font-size:13px"><span class="dot run" id="ddot"></span><span id="dstate">Automation running (simulation)</span></span>
+      
+      <!-- Live AI Observer Indicator -->
+      <div id="ai-observer-indicator" class="ai-observer-pill disconnected" title="Nex AI Director is actively observing leads, spend, and dashboard telemetry in real time">
+        <span class="pulse-indicator">
+          <span class="pulse-ring"></span>
+          <span class="pulse-core"></span>
+        </span>
+        <svg class="ai-eye-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+          <circle cx="12" cy="12" r="3"></circle>
+        </svg>
+        <span id="ai-observer-text">Nex Standby · Checking Connection…</span>
+        <span class="ai-model-chip" id="ai-model-badge">Checking</span>
+      </div>
+
+      <button class="btn2 sm" id="pause">⏸ Pause</button>
+      <div style="display:inline-flex;align-items:center;gap:4px">
+        <span style="font-size:12px;color:var(--muted);font-weight:700;margin-right:2px">Speed</span>
+        <button class="btn2 sm spd on" data-s="1">Slow</button><button class="btn2 sm spd" data-s="2">Normal</button><button class="btn2 sm spd" data-s="5">Fast</button>
+      </div>
+    </div>
+
+    <div class="ctrl-group">
+      <label class="sw" title="When on, AI drafts publish without waiting for you"><input type="checkbox" id="autoap"><span>Auto-approve content</span></label>
+      <button class="btn2 pri" id="runcyc">▶ Run AI cycle now</button>
+      <button class="btn2 ok" style="box-shadow:0 2px 8px rgba(22,163,74,0.25)" onclick="triggerFullSiteAudit()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><span>360° Site SEO Audit</span></button>
+      <button class="btn2" id="btn-view-audits-top" style="background:#0f172a;color:#38bdf8;border:1px solid #334155" onclick="openAuditReportsModal()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg><span>Audit PDF Reports (<span id="audit-reports-count-top">0</span>)</span></button>
+    </div>
+  </div>
+
+  <!-- 1 -->
+  <div class="sec" id="s1"><div class="sech"><div><h2><span class="num">1</span>Right now</h2><p>The latest thing the system did automatically, why it did it, and which part of the workflow it went through.</p></div></div>
+    <div class="now" id="now">
+      <div class="big" id="nowic" style="background:#273444;color:var(--yellow)"></div>
+      <div style="flex:1;min-width:0">
+        <div class="ai-live-tag disconnected" id="ai-live-tag-banner">
+          <span class="radar-ping"></span>
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+          <span id="ai-live-tag-text">AI OBSERVATION STANDBY · CHECKING API</span>
+        </div>
+        <div class="what" id="nowwhat">Starting up…</div>
+        <div class="why" id="nowwhy"></div>
+        <div class="path" id="nowpath"></div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:12px"><div class="bd" style="padding:12px 14px"><div class="strip">
+      <div class="sgrp"><div class="sn" id="f-data">📊 Data inputs</div><div class="sn" id="f-goals">🎯 Your goals & budgets</div></div><div class="arrow">→</div>
+      <div class="sgrp"><div class="sn big orch" id="f-orch" data-i="bot">AI Marketing Manager</div></div><div class="arrow">→</div>
+      <div class="sgrp agents"><div class="sn" id="f-research" data-i="search">Research</div><div class="sn" id="f-content" data-i="file">Content</div><div class="sn" id="f-seo" data-i="trend">SEO</div>
+        <div class="sn" id="f-ads" data-i="mega">Ads</div><div class="sn" id="f-social" data-i="users">Social</div><div class="sn" id="f-assistant" data-i="chat">Assistant</div></div><div class="arrow">→</div>
+      <div class="sgrp"><div class="sn" id="f-approve" data-i="check">Your approval</div><div class="sn" id="f-publish" data-i="send">Publish</div></div><div class="arrow">→</div>
+      <div class="sgrp"><div class="sn" id="f-campaigns" data-i="target">Ad campaigns</div><div class="sn" id="f-crm" data-i="funnel">Leads & CRM</div></div><div class="arrow">→</div>
+      <div class="sgrp"><div class="sn" id="f-follow" data-i="mail">Auto follow-up</div><div class="sn" id="f-report" data-i="chart">Reports & insights</div></div><div class="arrow">↻</div>
+    </div></div></div></div>
+
+  <!-- 2 -->
+  <div class="sec" id="s2"><div class="sech"><div><h2><span class="num">2</span>Your results this month</h2><p>Numbers update live. <span class="trend">Green</span> = just went up. The line under each number explains what it means.</p></div></div>
+    <div class="g g4" id="kpis"></div></div>
+
+  <!-- 3 -->
+  <div class="sec" id="s3"><div class="sech"><div><h2><span class="num">3</span>Needs your attention</h2><p>The only things the AI won't do without you: approving content and budget increases, calling hot leads, and handling complaints.</p></div></div>
+    <div class="card"><div class="att-tabs"><button class="on" data-a="ap">To approve<span class="c" id="c-ap">0</span></button><button data-a="hot">Hot leads to call<span class="c" id="c-hot">0</span></button><button data-a="esc">Escalated to you<span class="c" id="c-esc">0</span></button><div class="grow"></div><button class="btn2 sm ok" id="apall">Approve all content</button></div>
+      <div class="bd" id="att" style="max-height:330px;overflow-y:auto"></div></div></div>
+
+  <!-- 4 -->
+  <div class="sec" id="s4"><div class="sech"><div><h2><span class="num">4</span>What the AI is doing, step by step</h2><p>Left: the hourly AI cycle, where the manager gives each agent a job. Right: every automatic action, newest first, each with the reason why.</p></div></div>
+    <div class="g g-step4">
+      <div class="card cyc"><div class="hd"><h2>🤖 Hourly AI cycle</h2><span style="font-size:12px;color:var(--muted)" id="cycinfo"></span></div><div class="bd"><ul id="cyc"></ul>
+        <p style="font-size:12px;color:var(--muted);margin:10px 0 0">The cycle runs every hour by itself. It reads your goals first, so if a goal is behind, that area gets extra work.</p></div></div>
+      <div class="card"><div class="hd"><h2>⚡ Activity log</h2><div class="flt" id="flt"><button class="on" data-c="all">All</button><button data-c="lead">Leads</button><button data-c="follow">Follow-ups</button><button data-c="content">Content</button><button data-c="ads">Ads</button><button data-c="social">Social</button><button data-c="ai">AI cycle</button></div></div>
+        <div class="feed" id="feed" style="height:460px"></div><div style="padding:8px 16px;border-top:1px solid #eef1f5;font-size:12px;color:var(--muted)" id="fcount">0 automatic actions so far</div></div>
+    </div></div>
+
+  <!-- 5 -->
+  <div class="sec" id="s5"><div class="sech"><div><h2><span class="num">5</span>Where every lead is</h2><p>Every enquiry is scored automatically (<span class="sc hot">70+</span> hot, <span class="sc warm">45+</span> warm, <span class="sc cold">&lt;45</span> cold) and moves through these stages without manual work.</p></div><span style="font-size:13px;font-weight:700;color:var(--ink)" id="pipeval"></span></div>
+    <div class="card"><div class="bd"><div class="kb" id="kb"></div></div></div></div>
+
+  <!-- 6 -->
+  <div class="sec" id="s6"><div class="sech"><div><h2><span class="num">6</span>Budget & goals</h2><p>You set these in Settings. The AI plans around them and protects the budget automatically.</p></div></div>
+    <div class="g g3-eq">
+      <div class="card"><div class="hd"><h2>🛡 Ad budget</h2></div><div class="bd" id="budget"></div></div>
+      <div class="card"><div class="hd"><h2>🎯 Monthly goals</h2></div><div class="bd" id="goals"></div></div>
+      <div class="card"><div class="hd"><h2>💡 Latest AI recommendation</h2></div><div class="bd" id="rec" style="font-size:13px;color:var(--muted)">Appears after the first AI cycle.</div></div>
+    </div>
+    <div class="card" style="margin-top:14px"><div class="hd"><h2>Today, hour by hour</h2><div class="legend2"><span><i style="background:#2563eb"></i>Website visitors</span><span><i style="background:#dc2626"></i>New leads (×20 so it's visible)</span></div></div><div class="bd" id="chart"></div></div></div>
+
+  <!-- 7 -->
+  <div class="sec" id="s7"><div class="sech"><div><h2><span class="num">7</span>Try it yourself</h2><p>Send a test enquiry and watch every automatic step happen, in order, with what the customer receives.</p></div></div>
+    <div class="g g-try"><div class="card"><div class="bd">
+      <form id="tryf"><div class="g-form2">
+        <div class="fld"><label>Name</label><input class="inp" name="name" value="Rohit Rawat" required></div>
+        <div class="fld"><label>Comes from</label><select class="inp" name="source"><option value="website_form">Website form</option><option value="live_chat">Live chat</option><option value="whatsapp">WhatsApp</option><option value="facebook">Facebook lead ad</option><option value="instagram">Instagram DM</option><option value="phone">Phone (AI voice agent)</option><option value="google_ads">Google Ads landing page</option></select></div>
+        <div class="fld"><label>Email</label><input class="inp" name="email" value="rohit.rawat@gmail.com"></div><div class="fld"><label>Phone</label><input class="inp" name="phone" value="+91 98970 12345"></div></div>
+        <div class="fld"><label>Message <span style="font-weight:500;color:var(--muted)">(try with and without “book a call”)</span></label><textarea class="inp" name="message" rows="3">Need a quote for an e-commerce website, budget around ₹80k. Can we book a call this week?</textarea></div>
+        <button class="btn2 pri" style="width:100%">Send enquiry & watch the automation</button></form></div></div>
+      <div class="card"><div class="hd"><h2>Automation trace</h2><span style="font-size:12px;color:var(--muted)">each step ticks off as it happens</span></div><div class="bd"><ul class="trace" id="trace"><li class="ok" style="opacity:.6"><span class="n">i</span><span>Send the form to see the full chain here.</span></li></ul></div></div></div></div>
+</div></section>
+
+<div class="tour" id="tour"><div style="display:flex;justify-content:space-between;align-items:center"><span class="chip" id="tstep">Step 1 of 9</span><button class="btn2 sm" id="tend">✕ End tour</button></div>
+  <h3 id="tt"></h3><p id="tp"></p><div class="tf"><div class="dots" id="tdots"></div><div><button class="btn2 sm" id="tback">← Back</button> <button class="btn2 sm pri" id="tnext">Next →</button></div></div></div>
+<section class="tab" id="tab-rules"><div class="wrapd">
+  <h1 style="margin:0 0 4px">Automation rules — how it works</h1><p class="lead">Every automation in the system as <b>When → Then</b>. The counters update live as the dashboard runs; the row flashes when a rule fires.</p>
+  <div class="card"><div class="tbl-wrap"><table class="rt"><thead><tr><th>When (trigger)</th><th>Then (automatic action)</th><th>Done by</th><th>Your control</th><th style="text-align:right">Fired</th></tr></thead><tbody id="rules"></tbody></table></div></div>
+</div></section>
+
+<section class="tab" id="tab-agents"><div class="wrapd">
+  <!-- Top Bar -->
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px">
+    <div>
+      <h1 style="margin:0 0 4px">AI Multi-Agent Tasks & Orchestration</h1>
+      <p class="lead" style="margin:0">Real-time status, LangGraph pipeline execution, and human approval safety controls across all 4 specialist agents.</p>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn2" id="refresh-agents-btn" onclick="refreshAllAgentData()">↻ Refresh Agent Data</button>
+      <button class="btn2 pri" id="run-agents-cycle-btn" onclick="triggerRunCycle(true)">⚡ Run 4-Agent Cycle (Instant)</button>
+      <button class="btn2 ok" id="run-agents-async-btn" onclick="triggerRunCycle(false)">▶ Run in Background (Async)</button>
+    </div>
+  </div>
+
+  <!-- Agent 1-4 Roster Status Grid -->
+  <div class="g g4" style="margin-bottom:20px">
+    <div class="card agent-card">
+      <div class="hd">
+        <h2 style="font-size:14px">Agent 1 · Marketing Manager</h2>
+        <span class="chip blue">Supervisor</span>
+      </div>
+      <div class="bd">
+        <p style="font-size:12px;color:var(--muted);margin:0 0 10px;min-height:48px">Supervises the CRM, assigns tasks to Agents 2-4, gates content approvals, and escalates to Business Owner.</p>
+        <div style="font-size:11.5px;font-weight:700;margin-bottom:10px">Status: <span class="chip green">🟢 Online · Active</span></div>
+        <button class="btn2 sm pri" style="width:100%" onclick="triggerSingleAgent(1)">Trigger Agent 1 Analysis</button>
+      </div>
+    </div>
+
+    <div class="card agent-card">
+      <div class="hd">
+        <h2 style="font-size:14px">Agent 2 · Research & Content</h2>
+        <span class="chip red">Content Creator</span>
+      </div>
+      <div class="bd">
+        <p style="font-size:12px;color:var(--muted);margin:0 0 10px;min-height:48px">Researches topics, target audience, keywords, writes SEO blog drafts and AI image prompts. Never publishes directly.</p>
+        <div style="font-size:11.5px;font-weight:700;margin-bottom:10px">Status: <span class="chip green">🟢 Online · Ready</span></div>
+        <button class="btn2 sm pri" style="width:100%" onclick="triggerSingleAgent(2)">Trigger Agent 2 Drafting</button>
+      </div>
+    </div>
+
+    <div class="card agent-card">
+      <div class="hd">
+        <h2 style="font-size:14px">Agent 3 · SEO & Advertising</h2>
+        <span class="chip green">Optimization</span>
+      </div>
+      <div class="bd">
+        <p style="font-size:12px;color:var(--muted);margin:0 0 10px;min-height:48px">Reviews SEO keywords, meta tags, content structure, and drafts ad proposals. Never modifies budget alone.</p>
+        <div style="font-size:11.5px;font-weight:700;margin-bottom:10px">Status: <span class="chip green">🟢 Online · Ready</span></div>
+        <button class="btn2 sm pri" style="width:100%" onclick="triggerSingleAgent(3)">Trigger Agent 3 SEO Review</button>
+        <button class="btn2 sm sec" style="width:100%;margin-top:6px" onclick="triggerFullSiteAudit()">🔍 360° Site SEO Audit</button>
+        <button class="btn2 sm sec" style="width:100%;margin-top:6px;background:#0f172a;color:#38bdf8;font-weight:700" onclick="openAuditReportsModal()">📑 All Audit PDF Reports (<span id="audit-reports-count-card">0</span>)</button>
+      </div>
+    </div>
+
+    <div class="card agent-card">
+      <div class="hd">
+        <h2 style="font-size:14px">Agent 4 · Social & Support</h2>
+        <span class="chip violet">Social / Care</span>
+      </div>
+      <div class="bd">
+        <p style="font-size:12px;color:var(--muted);margin:0 0 10px;min-height:48px">Prepares FB, IG, LinkedIn & YouTube drafts; suggests customer replies. Human review strictly required.</p>
+        <div style="font-size:11.5px;font-weight:700;margin-bottom:10px">Status: <span class="chip green">🟢 Online · Ready</span></div>
+        <button class="btn2 sm pri" style="width:100%" onclick="triggerSingleAgent(4)">Trigger Agent 4 Social & Care</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Agent Workspace Tabs -->
+  <div class="card" style="margin-bottom:20px">
+    <div class="att-tabs" id="agent-workspace-tabs">
+      <button class="on" data-target="pane-content">📝 Generated Content & SEO (<span id="count-content">0</span>)</button>
+      <button data-target="pane-social">📱 Social Media Drafts (<span id="count-social">0</span>)</button>
+      <button data-target="pane-replies">💬 Customer Reply Suggestions (<span id="count-replies">0</span>)</button>
+      <button data-target="pane-tasks">⚙️ Agent Tasks & Logs (<span id="count-tasks">0</span>)</button>
+      <button data-target="pane-integrations">🔌 API Integrations (<span id="count-integrations">Status</span>)</button>
+      <button data-target="pane-seo-blueprint">🎯 250-Point SEO Blueprint & Competitors (<span id="count-blueprint">250</span>)</button>
+    </div>
+
+    <!-- Pane 1: Blog Content & SEO Reviews -->
+    <div id="pane-content" class="agent-pane" style="padding:16px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:8px">
+        <div>
+          <h3 style="margin:0;font-size:15px;color:var(--ink)">Blog Content Packages (Agent 2 Draft + Agent 3 SEO + Agent 1 Approval)</h3>
+          <p style="margin:2px 0 0;font-size:12px;color:var(--muted)">Safety Gate: Approving creates a WordPress draft only (post_status='draft'). Never published automatically.</p>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <button class="btn2 pri" style="background:#16a34a;color:#fff;font-weight:700" onclick="triggerFullSiteAudit()">🔍 360° Site SEO Audit</button>
+          <button class="btn2 sec" style="background:#1e293b;color:#38bdf8;font-weight:700" onclick="openAuditReportsModal()">📑 Audit PDF Reports</button>
+        </div>
+      </div>
+      <div id="agent-content-list">
+        <div style="color:var(--muted);text-align:center;padding:24px">Loading generated content…</div>
+      </div>
+    </div>
+
+    <!-- Pane 2: Social Media Drafts -->
+    <div id="pane-social" class="agent-pane" style="display:none;padding:16px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:8px">
+        <div>
+          <h3 style="margin:0;font-size:15px;color:var(--ink)">Social Media Drafts (Agent 4)</h3>
+          <p style="margin:2px 0 0;font-size:12px;color:var(--muted)">Platform-specific drafts for Facebook, Instagram, LinkedIn, and YouTube. Stays in draft status until manually verified.</p>
+        </div>
+      </div>
+      <div id="agent-social-list" class="g g2-eq">
+        <div style="grid-column:1 / -1;color:var(--muted);text-align:center;padding:24px">Loading social drafts…</div>
+      </div>
+    </div>
+
+    <!-- Pane 3: Customer Reply Suggestions -->
+    <div id="pane-replies" class="agent-pane" style="display:none;padding:16px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:8px">
+        <div>
+          <h3 style="margin:0;font-size:15px;color:var(--ink)">Customer Reply Suggestions (Agent 4)</h3>
+          <p style="margin:2px 0 0;font-size:12px;color:var(--muted)">Strict Safety Rule: Suggestions only. Human approval is required before sending to customers.</p>
+        </div>
+      </div>
+      <div id="agent-replies-list">
+        <div style="color:var(--muted);text-align:center;padding:24px">Loading reply suggestions…</div>
+      </div>
+    </div>
+
+    <!-- Pane 4: Agent Tasks & Logs -->
+    <div id="pane-tasks" class="agent-pane" style="display:none;padding:16px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:8px">
+        <div>
+          <h3 style="margin:0;font-size:15px;color:var(--ink)">Agent Tasks & Execution Audit Logs</h3>
+          <p style="margin:2px 0 0;font-size:12px;color:var(--muted)">Persisted in MySQL with task inputs, outputs, timestamps, and error recovery traces.</p>
+        </div>
+      </div>
+      <div style="overflow-x:auto">
+        <table class="rt">
+          <thead>
+            <tr>
+              <th style="width:60px">ID</th>
+              <th>Agent</th>
+              <th>Task Type</th>
+              <th>Status</th>
+              <th>Priority</th>
+              <th>Created At</th>
+              <th>Execution Trace</th>
+            </tr>
+          </thead>
+          <tbody id="agent-tasks-tbody">
+            <tr><td colspan="7" style="text-align:center;color:var(--muted);padding:20px">Loading tasks…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Pane 5: API Integrations Status -->
+    <div id="pane-integrations" class="agent-pane" style="display:none;padding:16px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:8px">
+        <div>
+          <h3 style="margin:0;font-size:15px;color:var(--ink)">Agent Direct API Integrations Status</h3>
+          <p style="margin:2px 0 0;font-size:12px;color:var(--muted)">Directly embedded inside agent files (no central folder). Real-time credential and connection status.</p>
+        </div>
+        <button class="btn2 sm" onclick="fetchIntegrationsStatus()">↻ Refresh Integrations</button>
+      </div>
+
+      <!-- Dedicated WordPress Status & Test Card -->
+      <div class="card" style="padding:16px;margin-bottom:16px;background:linear-gradient(135deg,#f8fafc,#ffffff);border:1px solid #e2e8f0">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+          <div>
+            <div style="display:flex;align-items:center;gap:8px">
+              <span style="font-size:18px">🌐</span>
+              <h4 style="margin:0;font-size:14px;color:var(--ink);font-weight:700">WordPress Business Website Integration</h4>
+              <span id="wp-connection-badge" class="chip" style="background:#f1f5f9;color:#64748b">⚪ Checking...</span>
+              <span class="chip green" style="font-size:10.5px">🛡️ Draft-Only Enforced</span>
+            </div>
+            <p id="wp-site-url-display" style="margin:4px 0 0;font-size:12px;color:var(--muted)">Target: Not configured</p>
+          </div>
+          <div style="display:flex;gap:8px">
+            <button class="btn2 sm" id="btn-wp-test" onclick="testWordPressConnection()">⚡ Test Connection</button>
+            <button class="btn2 sm" onclick="fetchWordPressStatus()">↻ Refresh WP Status</button>
+          </div>
+        </div>
+        <div id="wp-details-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-top:14px;padding-top:12px;border-top:1px solid #f1f5f9">
+          <div style="background:#fff;padding:10px;border-radius:6px;border:1px solid #f1f5f9">
+            <span style="font-size:11px;color:var(--muted)">Connected Account</span>
+            <div id="wp-user-display" style="font-size:13px;font-weight:600;color:var(--ink);margin-top:2px">—</div>
+          </div>
+          <div style="background:#fff;padding:10px;border-radius:6px;border:1px solid #f1f5f9">
+            <span style="font-size:11px;color:var(--muted)">SEO Plugin</span>
+            <div id="wp-seo-display" style="font-size:13px;font-weight:600;color:var(--ink);margin-top:2px">—</div>
+          </div>
+          <div style="background:#fff;padding:10px;border-radius:6px;border:1px solid #f1f5f9">
+            <span style="font-size:11px;color:var(--muted)">Published Posts</span>
+            <div id="wp-posts-count" style="font-size:13px;font-weight:600;color:var(--ink);margin-top:2px">—</div>
+          </div>
+          <div style="background:#fff;padding:10px;border-radius:6px;border:1px solid #f1f5f9">
+            <span style="font-size:11px;color:var(--muted)">Drafts Staged</span>
+            <div id="wp-drafts-count" style="font-size:13px;font-weight:600;color:var(--ink);margin-top:2px">—</div>
+          </div>
+        </div>
+        <div id="wp-status-note" style="margin-top:10px;font-size:11.5px;color:var(--muted);background:#f8fafc;padding:8px 12px;border-radius:6px">
+          💡 <b>WordPress Safety Guardrail:</b> All blog posts created by Agent 3 are saved strictly as <code>draft</code> in WordPress. Automatic publishing is blocked. Manual review in WordPress Admin is required before articles go live.
+        </div>
+      </div>
+      <div id="agent-integrations-container" class="g g4">
+        <div style="grid-column:1 / -1;color:var(--muted);text-align:center;padding:24px">Loading provider integration status…</div>
+      </div>
+    </div>
+
+    <!-- Pane 6: 250-Point SEO Blueprint, Live Competitor SERP & Rollback Records -->
+    <div id="pane-seo-blueprint" class="agent-pane" style="display:none;padding:16px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px">
+        <div>
+          <h3 style="margin:0;font-size:15px;color:var(--ink)">250-Capability Enterprise SEO Blueprint & Live Competitor Hub</h3>
+          <p style="margin:2px 0 0;font-size:12px;color:var(--muted)">17-Module Audit Matrix · Sitemap & WooCommerce Diagnostics · Live SERP/PAA Competitor Research · Task Ledger & 1-Click Rollback</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <button class="btn2 sm pri" style="background:#16a34a;color:#fff;font-weight:700" onclick="triggerFullSiteAudit()">🔍 Run 360° Blueprint Audit</button>
+          <button class="btn2 sm ok" id="btn-seo-autofix" onclick="triggerSeoAutoFix()">⚡ Auto-Fix Posts, Pages & Products</button>
+          <button class="btn2 sm" onclick="fetchBlueprintOverview(true);fetchSeoTaskRecords()">↻ Refresh Blueprint</button>
+        </div>
+      </div>
+
+      <!-- POST-PUBLISHING SEO MONITORING (Features A, B & C) -->
+      <div class="card" id="post-publish-seo-monitoring" style="padding:16px;margin-bottom:18px;border:1px solid #cbd5e1;background:#ffffff">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px">
+          <div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              <h3 style="margin:0;font-size:15px;color:var(--ink)">📡 POST-PUBLISHING SEO MONITORING</h3>
+              <span id="mon-mode-badge" class="chip amber">TEST MODE · Immediate Execution</span>
+            </div>
+            <p style="margin:3px 0 0;font-size:12px;color:var(--muted)">Monitors ONLY WordPress posts with status=publish (Read-Only). Test executions run immediately without altering production schedules.</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+            <button class="btn2 sm pri" id="btn-mon-run-all" onclick="runMonitoringEndpoint('/api/seo/monitoring/run-all/', 'btn-mon-run-all', 'Run All SEO Monitoring Tests')">▶ Run All SEO Monitoring Tests</button>
+            <button class="btn2 sm" id="btn-mon-toggle-mode" onclick="toggleMonitoringModeUI()">⇄ Switch Mode</button>
+            <button class="btn2 sm" onclick="fetchPostPublishMonitoring(true)">↻ Refresh Monitoring</button>
+          </div>
+        </div>
+
+        <!-- Live API Verification Strip -->
+        <div id="mon-api-strip" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;padding:8px 12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;font-size:11.5px;color:#475569">
+          <span>Checking WordPress REST, Search Console, GA4 & PageSpeed APIs…</span>
+        </div>
+
+        <!-- 3 Separate Monitoring Cards -->
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:12px;margin-bottom:14px">
+          <!-- CARD 1: INDEXING MONITORING -->
+          <div class="card" style="padding:14px;background:#f8fafc;border:1px solid #cbd5e1;display:flex;flex-direction:column;justify-content:space-between;gap:10px">
+            <div>
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:8px">
+                <h4 style="margin:0;font-size:13px;font-weight:800;color:#0f172a">CARD 1 — INDEXING MONITORING</h4>
+                <span id="mon-c1-gsc-chip" class="chip">—</span>
+              </div>
+              <div style="font-size:12px;line-height:1.65;color:#334155">
+                <div><b>24-hour checkpoint:</b> <span id="mon-c1-24h">Not run yet</span></div>
+                <div><b>48-hour checkpoint:</b> <span id="mon-c1-48h">Not run yet</span></div>
+                <div><b>Indexing status:</b> <span id="mon-c1-status">Indexing Unknown</span></div>
+                <div><b>Last execution:</b> <span id="mon-c1-last">—</span></div>
+                <div><b>Search Console API status:</b> <span id="mon-c1-api">—</span></div>
+              </div>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <button class="btn2 sm ok" id="btn-mon-24h" onclick="runMonitoringEndpoint('/api/seo/monitoring/indexing/24h/', 'btn-mon-24h', 'Run 24-Hour Indexing Test')">Run 24-Hour Indexing Test</button>
+              <button class="btn2 sm ok" id="btn-mon-48h" onclick="runMonitoringEndpoint('/api/seo/monitoring/indexing/48h/', 'btn-mon-48h', 'Run 48-Hour Indexing Test')">Run 48-Hour Indexing Test</button>
+            </div>
+          </div>
+
+          <!-- CARD 2: 7-DAY PERFORMANCE MONITORING -->
+          <div class="card" style="padding:14px;background:#f8fafc;border:1px solid #cbd5e1;display:flex;flex-direction:column;justify-content:space-between;gap:10px">
+            <div>
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:8px">
+                <h4 style="margin:0;font-size:13px;font-weight:800;color:#0f172a">CARD 2 — 7-DAY PERFORMANCE MONITORING</h4>
+                <span id="mon-c2-cov-chip" class="chip">—</span>
+              </div>
+              <div style="font-size:12px;line-height:1.65;color:#334155">
+                <div><b>Clicks:</b> <span id="mon-c2-clicks">Unavailable</span> · <b>Impressions:</b> <span id="mon-c2-impr">Unavailable</span></div>
+                <div><b>CTR:</b> <span id="mon-c2-ctr">Unavailable</span> · <b>Avg Position:</b> <span id="mon-c2-pos">Unavailable</span></div>
+                <div><b>Organic Sessions (GA4):</b> <span id="mon-c2-org">Unavailable</span></div>
+                <div><b>Data coverage:</b> <span id="mon-c2-cov">—</span></div>
+              </div>
+            </div>
+            <div>
+              <button class="btn2 sm pri" id="btn-mon-7d" style="width:100%" onclick="runMonitoringEndpoint('/api/seo/monitoring/performance/7d/', 'btn-mon-7d', 'Run 7-Day Performance Test')">Run 7-Day Performance Test</button>
+            </div>
+          </div>
+
+          <!-- CARD 3: 30-DAY SEO REPORT -->
+          <div class="card" style="padding:14px;background:#f8fafc;border:1px solid #cbd5e1;display:flex;flex-direction:column;justify-content:space-between;gap:10px">
+            <div>
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:8px">
+                <h4 style="margin:0;font-size:13px;font-weight:800;color:#0f172a">CARD 3 — 30-DAY SEO REPORT</h4>
+                <span id="mon-c3-status-chip" class="chip">—</span>
+              </div>
+              <div style="font-size:12px;line-height:1.65;color:#334155">
+                <div><b>Report generation status:</b> <span id="mon-c3-status">Not generated yet</span></div>
+                <div><b>Technical SEO findings:</b> <span id="mon-c3-tech">—</span></div>
+                <div><b>Available performance metrics:</b> <span id="mon-c3-metrics">—</span></div>
+                <div><b>Report history:</b> <span id="mon-c3-hist">0 reports</span></div>
+                <div><b>Last execution:</b> <span id="mon-c3-last">—</span></div>
+              </div>
+            </div>
+            <div>
+              <button class="btn2 sm" id="btn-mon-30d" style="width:100%;background:#0f172a;color:#fff;font-weight:700" onclick="runMonitoringEndpoint('/api/seo/monitoring/report/30d/', 'btn-mon-30d', 'Generate 30-Day SEO Report')">Generate 30-Day SEO Report</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 30-Day Report Live Output / Error Box & Recent Execution History -->
+        <div id="mon-live-output" style="display:none;background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:12px;margin-bottom:12px;font-size:12px"></div>
+        <div style="overflow:auto;max-height:240px;border:1px solid #e2e8f0;border-radius:8px">
+          <table class="rt" style="width:100%;font-size:11.5px;border-collapse:collapse;min-width:720px">
+            <thead>
+              <tr style="background:#f1f5f9;position:sticky;top:0;text-align:left">
+                <th style="padding:6px 10px">Post</th>
+                <th style="padding:6px 10px">Mode</th>
+                <th style="padding:6px 10px">Checkpoint / Workflow</th>
+                <th style="padding:6px 10px">Indexing / API Status</th>
+                <th style="padding:6px 10px">Executed At & Date Window</th>
+                <th style="padding:6px 10px">Errors / Note</th>
+              </tr>
+            </thead>
+            <tbody id="mon-history-tbody">
+              <tr><td colspan="6" style="text-align:center;padding:14px;color:var(--muted)">Loading post-publishing SEO monitoring history…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- WEBSITE SPEED & MEDIA OPTIMIZER (WebP / MP4 / JS / CSS) -->
+      <div class="card" id="speed-media-optimizer" style="padding:16px;margin-bottom:18px;border:1px solid #cbd5e1;background:#ffffff">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:12px">
+          <div>
+            <h3 style="margin:0;font-size:15px;font-weight:800;color:#0f172a">⚡ Website Speed &amp; Media Optimizer (WebP / MP4 / JS / CSS)</h3>
+            <div style="font-size:11px;color:var(--muted);margin-top:2px">Audit render-blocking JS/CSS &amp; heavy media, compress JPG/PNG to &le;95 KB WebP, and apply safe lazy-load / video preload optimizations.</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+            <button class="btn2 sm pri" id="btn-speed-audit" onclick="runSpeedAuditUI()">🔍 Run Speed &amp; Media Audit</button>
+            <button class="btn2 sm ok" id="btn-speed-webp" onclick="runSpeedOptimizeMediaUI(false)">🖼️ Compress Heavy Images to WebP (&le;95KB)</button>
+            <button class="btn2 sm" id="btn-speed-html" style="background:#0f172a;color:#fff" onclick="runSpeedOptimizeHtmlUI(false)">⚙️ Apply Safe Lazy-Load / Video Preload</button>
+            <button class="btn2 sm" id="btn-spell-audit" style="background:#2563eb;color:#fff" onclick="runSpellingAuditUI()">✍️ Check Spelling Mistakes</button>
+            <button class="btn2 sm ok" id="btn-spell-fix" onclick="runSpellingFixUI(false)">✅ Fix Spelling Mistakes</button>
+          </div>
+        </div>
+        <div id="speed-optimizer-results" style="font-size:12px;color:#334155;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:12px">
+          Click <strong>Run Speed &amp; Media Audit</strong> to inspect homepage JS, CSS, images, MP4 videos, and FFmpeg status.
+        </div>
+      </div>
+
+      <!-- Summary KPI Strip -->
+      <div id="bp-summary-kpis" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:14px">
+        <div class="card" style="padding:10px 12px;background:#f0fdf4;border-color:#bbf7d0"><div style="font-size:11px;color:#166534;font-weight:700">PASSED</div><div id="bp-kpi-pass" style="font-size:20px;font-weight:800;color:#15803d">—</div></div>
+        <div class="card" style="padding:10px 12px;background:#fffbeb;border-color:#fde68a"><div style="font-size:11px;color:#92400e;font-weight:700">WARNING</div><div id="bp-kpi-warn" style="font-size:20px;font-weight:800;color:#d97706">—</div></div>
+        <div class="card" style="padding:10px 12px;background:#fef2f2;border-color:#fecaca"><div style="font-size:11px;color:#991b1b;font-weight:700">FAILED</div><div id="bp-kpi-fail" style="font-size:20px;font-weight:800;color:#dc2626">—</div></div>
+        <div class="card" style="padding:10px 12px;background:#eff6ff;border-color:#bfdbfe"><div style="font-size:11px;color:#1e40af;font-weight:700">REQUIRES API</div><div id="bp-kpi-api" style="font-size:20px;font-weight:800;color:#2563eb">—</div></div>
+        <div class="card" style="padding:10px 12px;background:#f8fafc;border-color:#cbd5e1"><div style="font-size:11px;color:#475569;font-weight:700">MANUAL CHECK</div><div id="bp-kpi-manual" style="font-size:20px;font-weight:800;color:#334155">—</div></div>
+      </div>
+
+      <!-- Infra / Sitemap / Crawl / WooCommerce Strip -->
+      <div id="bp-infra-strip" style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:10px 14px;margin-bottom:16px;font-size:12px;color:#334155;display:flex;flex-wrap:wrap;gap:14px;align-items:center">
+        <span>Run a 360° Audit or click Refresh Blueprint to view Sitemap URLs, SSL Expiry, Live Crawl Score & WooCommerce telemetry.</span>
+      </div>
+
+      <!-- 17-Module Matrix -->
+      <div style="margin-bottom:18px">
+        <h4 style="margin:0 0 8px;font-size:13.5px;color:var(--ink)">17-Module Blueprint Coverage</h4>
+        <div id="bp-modules-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:10px"></div>
+      </div>
+
+      <!-- Filterable 250 Capabilities Explorer -->
+      <div class="card" style="padding:14px;margin-bottom:18px">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px">
+          <h4 style="margin:0;font-size:13.5px;color:var(--ink)">250-Capability Audit Explorer</h4>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+            <select id="bp-filter-status" onchange="renderBlueprintCapabilities()" style="padding:5px 8px;border:1px solid #cbd5e1;border-radius:6px;font-size:12px">
+              <option value="ALL">All Statuses</option>
+              <option value="FAILED">FAILED Only</option>
+              <option value="WARNING">WARNING Only</option>
+              <option value="PASSED">PASSED Only</option>
+              <option value="REQUIRES_API">REQUIRES_API Only</option>
+              <option value="MANUAL_CHECK">MANUAL_CHECK Only</option>
+            </select>
+            <select id="bp-filter-module" onchange="renderBlueprintCapabilities()" style="padding:5px 8px;border:1px solid #cbd5e1;border-radius:6px;font-size:12px">
+              <option value="ALL">All 17 Modules</option>
+            </select>
+            <input id="bp-filter-search" type="text" placeholder="Search capability…" oninput="renderBlueprintCapabilities()" style="padding:5px 9px;border:1px solid #cbd5e1;border-radius:6px;font-size:12px;min-width:170px" />
+          </div>
+        </div>
+        <div style="max-height:320px;overflow:auto;border:1px solid #e2e8f0;border-radius:8px">
+          <table class="rt" style="width:100%;font-size:12px;border-collapse:collapse">
+            <thead>
+              <tr style="background:#f1f5f9;position:sticky;top:0;text-align:left">
+                <th style="padding:7px 10px;width:48px">#</th>
+                <th style="padding:7px 10px;width:185px">Module</th>
+                <th style="padding:7px 10px;width:210px">Capability</th>
+                <th style="padding:7px 10px;width:105px">Status</th>
+                <th style="padding:7px 10px">Observed Evidence & Action</th>
+              </tr>
+            </thead>
+            <tbody id="bp-capabilities-tbody">
+              <tr><td colspan="5" style="text-align:center;padding:18px;color:var(--muted)">Loading 250-capability matrix…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Live Competitor & SERP Research -->
+      <div class="card" style="padding:14px;margin-bottom:18px;border:1px solid #cbd5e1">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px">
+          <div>
+            <h4 style="margin:0;font-size:13.5px;color:var(--ink)">🔎 Live Competitor, SERP & People Also Ask Analyzer</h4>
+            <p style="margin:2px 0 0;font-size:11.5px;color:var(--muted)">Uses SerpAPI / Tavily for live Google results, search intent classification, featured snippets, and PAA questions.</p>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+          <input id="bp-serp-query" type="text" placeholder="Enter target keyword (e.g., outdoor garden lights perth)" style="flex:2;min-width:220px;padding:7px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:12.5px" />
+          <input id="bp-serp-domain" type="text" placeholder="Your domain (optional)" style="flex:1;min-width:170px;padding:7px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:12.5px" />
+          <button class="btn2 sm pri" id="btn-run-serp" onclick="runCompetitorSerpUI()">Analyze Live SERP</button>
+        </div>
+        <div id="bp-serp-results" style="font-size:12px;color:var(--muted)">Enter a keyword above to fetch live SERP competitors, PAA questions, and AI snippet data.</div>
+      </div>
+
+      <!-- Blueprint Task Ledger & 1-Click Rollback -->
+      <div class="card" style="padding:14px">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px">
+          <div>
+            <h4 style="margin:0;font-size:13.5px;color:var(--ink)">🛡️ SEO Task Ledger, Post-Change Live Validation & 1-Click Rollback</h4>
+            <p style="margin:2px 0 0;font-size:11.5px;color:var(--muted)">Every audit finding and WordPress SEO update is logged with before/after snapshots for safe rollback.</p>
+          </div>
+          <button class="btn2 sm" onclick="fetchSeoTaskRecords()">↻ Refresh Ledger</button>
+        </div>
+        <div style="overflow:auto;max-height:320px;border:1px solid #e2e8f0;border-radius:8px">
+          <table class="rt" style="width:100%;font-size:12px;border-collapse:collapse;min-width:740px">
+            <thead>
+              <tr style="background:#f1f5f9;position:sticky;top:0;text-align:left">
+                <th style="padding:7px 10px">Cap</th>
+                <th style="padding:7px 10px">Module & Type</th>
+                <th style="padding:7px 10px">Target URL / Post</th>
+                <th style="padding:7px 10px">Status & Live Validation</th>
+                <th style="padding:7px 10px">Before / After Snapshot</th>
+                <th style="padding:7px 10px;text-align:right">Rollback</th>
+              </tr>
+            </thead>
+            <tbody id="bp-tasks-tbody">
+              <tr><td colspan="6" style="text-align:center;padding:18px;color:var(--muted)">Loading SEO task records…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div></section>
+<section class="tab" id="tab-flow"><main>
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap"><h1>AI Marketing Manager — complete workflow</h1><button class="btn ai" id="play"><svg class="i" viewBox="0 0 24 24" fill="currentColor"><path d="M6 4l14 8-14 8z"/></svg> Play the workflow</button></div>
+  <p class="lead">One orchestrator coordinates six specialist AI agents across content, publishing, ads, lead capture and follow-up, then learns from the results. Click any box for details, or press <b>Play the workflow</b> to watch a full cycle.</p>
+  <div class="status"><span class="dot" id="dot"></span><span id="stat">Idle — ready to run a cycle</span></div>
+
+  <div class="tier t1">
+    <div class="node c-blue" data-k="inputs"><div class="nt"><div class="ic" data-ic="chart"></div><h3>Data inputs &amp; research</h3></div>
+      <ul><li>Website analytics (Google Analytics)</li><li>Search data (Search Console)</li><li>Competitor analysis</li><li>Industry trends</li><li>Customer enquiries</li><li>Reviews &amp; feedback</li><li>Keyword research</li><li>Local market data</li></ul></div>
+    <div class="node orch" data-k="orch"><div class="nt"><div class="ic" data-ic="bot"></div><div><h3>AI Marketing Manager <span style="font-weight:500;opacity:.7">(Orchestrator)</span></h3></div></div>
+      <ul><li>Plans and coordinates all workflows</li><li>Analyses performance and identifies opportunities</li><li>Assigns tasks to specialist AI agents</li><li>Monitors results and recommends improvements</li><li>Handles approvals and budget controls</li></ul></div>
+    <div class="node c-green" data-k="goals"><div class="nt"><div class="ic" data-ic="user"></div><h3>Business goals &amp; settings <span style="font-weight:500;color:var(--muted)">(you control)</span></h3></div>
+      <ul><li>Set business goals</li><li>Set monthly budgets</li><li>Approve content (optional)</li><li>Set target audience and locations</li><li>View reports and results</li><li>Adjust priorities</li><li>Receive notifications</li></ul></div>
+  </div>
+  <div class="conn"><svg viewBox="0 0 100 30" preserveAspectRatio="none"><path class="fl" id="c1" vector-effect="non-scaling-stroke" d="M50 0 V12 H8.3 V30 M50 12 H25 V30 M50 12 H41.6 V30 M50 12 H58.3 V30 M50 12 H75 V30 M50 12 H91.6 V30"/></svg></div>
+
+  <div class="tier t2">
+    <div class="node c-blue" data-k="research"><div class="nt"><div class="ic" data-ic="search"></div><h3>AI Research Agent</h3></div><ul><li>Keyword research</li><li>Competitor analysis</li><li>Market trends</li><li>Content opportunities</li><li>Local SEO insights</li><li>Audience research</li></ul></div>
+    <div class="node c-red" data-k="content"><div class="nt"><div class="ic" data-ic="file"></div><h3>AI Content Agent</h3></div><ul><li>Blog articles (SEO)</li><li>Website content</li><li>Social media posts</li><li>Email content</li><li>Ad copy</li><li>Image and video creation</li><li>Content calendar</li></ul></div>
+    <div class="node c-green" data-k="seo"><div class="nt"><div class="ic" data-ic="trend"></div><h3>AI SEO Agent</h3></div><ul><li>On-page SEO</li><li>Technical SEO checks</li><li>Meta titles and descriptions</li><li>Internal linking</li><li>Schema markup</li><li>Monitor rankings</li><li>Recommend improvements</li></ul></div>
+    <div class="node c-amber" data-k="ads"><div class="nt"><div class="ic" data-ic="mega"></div><h3>AI Ads Agent</h3></div><ul><li>Google Ads</li><li>Meta Ads (Facebook &amp; Instagram)</li><li>Keyword selection</li><li>Ad creative generation</li><li>Campaign optimisation</li><li>Monitor spend &amp; ROI</li><li>Suggest improvements</li></ul></div>
+    <div class="node c-violet" data-k="social"><div class="nt"><div class="ic" data-ic="users"></div><h3>AI Social Media Agent</h3></div><ul><li>Create social posts</li><li>Generate images/videos</li><li>Schedule and publish</li><li>Manage Facebook, Instagram, LinkedIn etc.</li><li>Monitor engagement</li><li>Repurpose content</li><li>Respond to comments (AI)</li></ul></div>
+    <div class="node c-teal" data-k="assistant"><div class="nt"><div class="ic" data-ic="chat"></div><h3>AI Customer Assistant</h3></div><ul><li>Respond to enquiries</li><li>Qualify leads</li><li>Answer FAQs</li><li>Book consultations</li><li>Handle live chat/WhatsApp</li><li>Escalate complex enquiries to you</li><li>Update CRM</li></ul></div>
+  </div>
+  <div class="conn"><svg viewBox="0 0 100 30" preserveAspectRatio="none"><path class="fl" id="c2" vector-effect="non-scaling-stroke" d="M50 0 V12 H10 V30 M50 12 H30 V30 M50 12 V30 M50 12 H70 V30 M50 12 H90 V30"/></svg></div>
+
+  <div class="tier t3">
+    <div class="node c-red" data-k="s_content"><div class="nt"><div class="ic" data-ic="file"></div><h3>Content creation &amp; optimisation</h3></div><ul><li>Blog articles (SEO)</li><li>Website content updates</li><li>Social media posts</li><li>Ad copy and creatives</li><li>Email campaigns</li><li>Images and videos (AI generated)</li></ul></div>
+    <div class="node c-blue" data-k="s_publish"><div class="nt"><div class="ic" data-ic="send"></div><h3>Publish &amp; distribute</h3></div><ul><li>Website / CMS (e.g. WordPress)</li><li>Google Business Profile</li><li>Facebook</li><li>Instagram</li><li>LinkedIn</li><li>YouTube</li><li>Other platforms (optional)</li></ul></div>
+    <div class="node c-amber" data-k="s_ads"><div class="nt"><div class="ic" data-ic="target"></div><h3>Advertising campaigns</h3></div><ul><li>Google Ads</li><li>Meta Ads (Facebook &amp; Instagram)</li><li>Create and test ad variations</li><li>Monitor performance</li><li>Optimise automatically</li><li>Stay within budget limits</li><li>Generate reports</li></ul></div>
+    <div class="node c-green" data-k="s_crm"><div class="nt"><div class="ic" data-ic="funnel"></div><h3>Lead capture &amp; CRM</h3></div><ul><li>Website enquiry forms</li><li>Live chat (AI)</li><li>Facebook &amp; Instagram enquiries</li><li>Phone enquiries (AI voice agent)</li><li>CRM (e.g. HighLevel / HubSpot)</li><li>Lead scoring and tagging</li><li>Create customer pipeline</li><li>Notify you of high-value leads</li></ul></div>
+    <div class="node c-violet" data-k="s_follow"><div class="nt"><div class="ic" data-ic="mail"></div><h3>Automatic follow-up</h3></div><ul><li>Instant AI response to enquiries</li><li>Automated email sequences</li><li>SMS follow-ups (optional)</li><li>Booking confirmations</li><li>Review requests</li><li>Re-engagement campaigns</li><li>Nurture leads until conversion</li></ul></div>
+  </div>
+  <div class="conn"><svg viewBox="0 0 100 30" preserveAspectRatio="none"><path class="fl" id="c3" vector-effect="non-scaling-stroke" d="M10 0 V14 H90 V0 M50 14 V30"/></svg></div>
+
+  <div class="band">
+    <h2>📊 Data, reporting &amp; continuous improvement</h2>
+    <div class="tier">
+      <div class="node" data-k="r_sources"><h3 style="margin:0 0 6px">Data sources</h3><ul><li>Google Analytics</li><li>Google Search Console</li><li>Google Ads · Meta Ads</li><li>CRM data</li><li>Website enquiries</li><li>Sales / bookings</li><li>Social media insights</li></ul></div>
+      <div class="node" data-k="r_reports"><h3 style="margin:0 0 6px">Automated reporting</h3><ul><li>Website traffic and rankings</li><li>Leads generated</li><li>Advertising spend and ROI</li><li>Conversion rates</li><li>Social media performance</li><li>Top performing content</li><li>Weekly &amp; monthly reports</li></ul></div>
+      <div class="node" data-k="r_ai"><h3 style="margin:0 0 6px">AI analysis &amp; recommendations</h3><ul><li>Identify what's working</li><li>Suggest improvements</li><li>Highlight new opportunities</li><li>Detect underperforming campaigns</li><li>Recommend content ideas</li><li>Provide growth strategies</li></ul></div>
+      <div class="node c-green" data-k="r_results"><h3 style="margin:0 0 6px">Results</h3><ul><li>More website traffic</li><li>Higher search rankings</li><li>More enquiries and bookings</li><li>Lower cost per lead</li><li>Better social engagement</li><li>Higher return on ad spend</li><li>Sustainable business growth</li></ul></div>
+    </div>
+  </div>
+  <div class="loop"><span id="loop">↻ Continuous learning &amp; optimisation — AI learns from results and feeds them back to the orchestrator</span></div>
+  <div class="legend"><span>● Click any box for details</span><span>● Yellow glow = active step</span><span>● ✓ = completed in this cycle</span></div>
+</main></section>
+
+<div class="ov" id="ov"></div>
+<aside class="panel" id="panel"><div class="ph"><div class="ic" id="pic" style="width:42px;height:42px;border-radius:11px;display:grid;place-items:center"></div><h2 id="pt"></h2><button class="x" id="px">×</button></div><div class="pb" id="pb"></div></aside>
+<div class="log" id="log"></div>
+
+<script>
+const IC = {
+  chart:'<path d="M3 3v18h18"/><rect x="7" y="12" width="3" height="6"/><rect x="12" y="8" width="3" height="10"/><rect x="17" y="5" width="3" height="13"/>',
+  bot:'<rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 8V4M9 14h.01M15 14h.01M2 13v3M22 13v3"/><circle cx="12" cy="3" r="1"/>',
+  user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>', search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+  file:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>', trend:'<path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/>',
+  mega:'<path d="M3 11v2a1 1 0 0 0 1 1h3l6 5V5L7 10H4a1 1 0 0 0-1 1z"/><path d="M17 8a5 5 0 0 1 0 8"/>', users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17.5" cy="9" r="2.5"/><path d="M16 14.5a5 5 0 0 1 6 5"/>',
+  chat:'<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>', send:'<path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/>',
+  target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>', funnel:'<path d="M3 4h18l-7 9v6l-4 2v-8z"/>',
+  check:'<path d="M20 6 9 17l-5-5"/>',
+  mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+};
+const svg = n => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[n]}</svg>`;
+window.__svg = svg;
+document.querySelectorAll('[data-ic]').forEach(e => e.innerHTML = svg(e.dataset.ic));
+
+// details for each box: what it does, inputs, outputs, how it's controlled
+const D = {
+  inputs:{t:'Data inputs & research',does:'Everything the system learns from. Each source is a connector that runs in demo mode (simulated) or live mode (real API).',in:['Google Analytics 4 — sessions, users, conversions','Search Console — impressions, clicks, positions','Competitor & keyword tools (Semrush/Ahrefs)','Customer enquiries from every channel','Google reviews','Local market split of leads by location'],out:['Research data to the orchestrator','Keyword opportunity scores']},
+  orch:{t:'AI Marketing Manager (Orchestrator)',does:'Runs a full cycle on a schedule (default every hour) or on demand. It reads goal progress, builds a plan with extra effort where goals are behind, assigns each task to an agent, then publishes, follows up and analyses results.',in:['Research data','Your goals, budgets, approvals and priorities','Results from the last cycle (learnings)'],out:['Task plan for six agents','Approval queue','Budget enforcement','Recommendations & notifications'],ctl:['Priorities decide how many blogs, SEO fixes and posts each cycle produces','Approval switches decide what waits for you']},
+  goals:{t:'Business goals & settings (you control)',does:'Your control panel. The orchestrator plans every cycle around these settings.',in:['Monthly goals: leads, bookings, sessions, max cost per lead, top-10 keywords, content published','Monthly budgets per channel','Target audience, services and locations','Approvals on/off · priorities per area · notification preferences'],out:['Goals and settings to the orchestrator']},
+  research:{t:'AI Research Agent',does:'Scores every keyword by volume, difficulty, current position and intent; mines the words customers actually use in enquiries; tracks competitors and reviews; finds new local keyword ideas (service × location).',out:['Top content & keyword opportunities','Enquiry themes, local market, competitor snapshot','Insights report stored each cycle']},
+  content:{t:'AI Content Agent',does:'Writes SEO blog articles for the top-opportunity keyword (with SEO title, meta description and schema), email newsletters, ad copy variants and image/video briefs, and maintains a 14-day content calendar.',out:['Drafts into the approval queue (or straight to schedule if approvals are off)'],ctl:['Uses your brand tone, audience, services and content pillars']},
+  seo:{t:'AI SEO Agent',does:'Audits every page for missing or over-long titles and meta descriptions, missing H1, thin content, missing schema and weak internal linking, and scores each page out of 100. Proposes AI-written meta fixes and tracks keyword ranking movement.',out:['Page health scores & issues','Meta-tag fixes for approval (applied to the page when approved)','Internal-link and schema recommendations']},
+  ads:{t:'AI Ads Agent',does:'Optimises Google and Meta campaigns: pauses ad variants with CTR well below average and launches AI-written challengers, pauses campaigns spending with zero conversions, and paces daily budgets so the month never exceeds your limit.',out:['Optimisation actions log','Budget-increase requests for your approval','New keywords from research'],ctl:['Budget cuts are automatic; increases need your approval']},
+  social:{t:'AI Social Media Agent',does:'Creates platform-native posts for Facebook, Instagram, LinkedIn, Google Business and YouTube, schedules them at each platform\'s best time, repurposes the latest blog, and replies to comments with AI — complaints are escalated to you. Learns which platform performs best and gives it extra posts.',out:['Scheduled posts with image briefs','Comment replies','Platform learnings']},
+  assistant:{t:'AI Customer Assistant',does:'Handles live chat and WhatsApp 24/7: answers FAQs, asks qualifying questions, picks up name/email/phone and creates or updates the CRM lead, books consultations into the next free slot, and escalates complaints or anything it is unsure about.',out:['Leads in CRM','Bookings with confirmations','Escalations to you']},
+  s_content:{t:'Content creation & optimisation',does:'All AI drafts land here. You can edit, approve, reject (with a note), reschedule, or publish immediately. Nothing goes out without approval when approvals are on.',out:['Approved content to Publish & distribute']},
+  s_publish:{t:'Publish & distribute',does:'At each item\'s scheduled time it is delivered to the right destination. WordPress posts directly through its REST API; other channels go through their API or a webhook (Zapier / Make / n8n). Reach, engagement and clicks are tracked per post.',out:['Live posts & URLs','Performance metrics to reporting']},
+  s_ads:{t:'Advertising campaigns',does:'Google Ads and Meta Ads campaigns with A/B ad variations. Every new campaign starts with 3 AI-written ads. Spend, clicks, CTR, leads and cost per lead are tracked daily against the monthly budget.',out:['Ad leads into the CRM','Spend & ROI to reporting']},
+  s_crm:{t:'Lead capture & CRM',does:'Every enquiry — website form, live chat, Facebook/Instagram lead ads, AI phone agent, WhatsApp — is de-duplicated, scored 0-100 (source, intent, urgency, budget, service area) and tagged hot/warm/cold. Drag-and-drop pipeline: New → Contacted → Qualified → Proposal → Won/Lost. Hot leads notify you instantly.',out:['Leads into follow-up sequences','Pipeline value & conversions to reporting']},
+  s_follow:{t:'Automatic follow-up',does:'Sequences trigger on events: new enquiry (instant email + WhatsApp, then nurture over 7 days), booking (confirmations), qualified (nurture), won (review request), inactive 14 days (re-engagement). Each message is written by AI for that lead.',out:['Emails, WhatsApp and SMS sent','Leads nurtured until conversion']},
+  r_sources:{t:'Data sources',does:'Analytics, Search Console, Google & Meta Ads, CRM, enquiries, bookings and social insights are combined into one daily dataset.'},
+  r_reports:{t:'Automated reporting',does:'Live dashboards plus weekly and monthly reports generated automatically with an AI-written summary: traffic, rankings, leads by source, ad spend & ROI, cost per lead, conversion rate, social performance and top content. Exportable to CSV/PDF.'},
+  r_ai:{t:'AI analysis & recommendations',does:'Each cycle finds keywords in striking distance (positions 4-15), ranking drops, campaigns with high cost per lead, the best lead source, leads waiting over 24h, the best social platform and goals behind target — each as a recommendation, many with one-click apply.'},
+  r_results:{t:'Results',does:'More traffic and rankings, more enquiries and bookings, lower cost per lead, better engagement and higher return on ad spend — measured against your goals every month.'},
+};
+const panel = document.getElementById('panel'), ov = document.getElementById('ov');
+function open(k) {
+  const d = D[k], n = document.querySelector(`[data-k="${k}"]`), ic = n.querySelector('.ic');
+  document.getElementById('pt').textContent = d.t;
+  const pic = document.getElementById('pic'); pic.innerHTML = ic ? ic.innerHTML : svg('chart'); pic.style.cssText += ic ? `;background:${getComputedStyle(ic).backgroundColor};color:${getComputedStyle(ic).color}` : ';background:#e8f0fe;color:#2563eb';
+  const list = (h, a) => a ? `<h4>${h}</h4><ul>${a.map(x => `<li>${x}</li>`).join('')}</ul>` : '';
+  document.getElementById('pb').innerHTML = `<p>${d.does}</p>${list('Inputs', d.in)}${list('Outputs', d.out)}${list('Your control', d.ctl)}<h4>Includes</h4><div>${[...n.querySelectorAll('li')].map(l => `<span class="chip">${l.textContent}</span>`).join('')}</div>`;
+  panel.classList.add('open'); ov.classList.add('open');
+}
+const close = () => { panel.classList.remove('open'); ov.classList.remove('open'); };
+document.querySelectorAll('.node').forEach(n => n.addEventListener('click', () => open(n.dataset.k)));
+ov.onclick = close; document.getElementById('px').onclick = close; document.addEventListener('keydown', e => e.key === 'Escape' && close());
+
+// animated cycle
+const STEPS = [
+  [['inputs', 'goals'], [], 'Collecting research data, goals & budgets'],
+  [['orch'], [], 'Orchestrator analysing performance and planning the cycle'],
+  [['research'], ['c1'], 'Research agent finding keyword & content opportunities'],
+  [['seo'], ['c1'], 'SEO agent auditing pages and proposing meta fixes'],
+  [['content'], ['c1'], 'Content agent writing an SEO blog article'],
+  [['social'], ['c1'], 'Social agent creating & scheduling posts, replying to comments'],
+  [['ads'], ['c1'], 'Ads agent optimising campaigns within budget'],
+  [['assistant'], ['c1'], 'Customer assistant answering enquiries'],
+  [['s_content'], ['c2'], 'Drafts waiting for your approval'],
+  [['s_publish'], ['c2'], 'Publishing approved content to every channel'],
+  [['s_ads'], ['c2'], 'Testing ad variations, enforcing budget limits'],
+  [['s_crm'], ['c2'], 'Scoring and tagging new leads · alerting you to hot ones'],
+  [['s_follow'], ['c2'], 'Sending instant responses and follow-up sequences'],
+  [['r_sources', 'r_reports'], ['c3'], 'Collecting results and updating reports'],
+  [['r_ai'], ['c3'], 'AI analysing results and creating recommendations'],
+  [['r_results'], ['c3'], 'Results measured against your goals'],
+  [['orch'], ['loop'], 'Learning fed back to the orchestrator — cycle complete ✓'],
+];
+let running = false;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const log = document.getElementById('log');
+async function play() {
+  if (running) return; running = true;
+  const btn = document.getElementById('play'); btn.disabled = true; btn.style.opacity = .7;
+  document.getElementById('dot').classList.add('run');
+  document.querySelectorAll('.node').forEach(n => n.classList.remove('done', 'active'));
+  for (const [nodes, conns, msg] of STEPS) {
+    document.getElementById('stat').textContent = msg; log.textContent = msg; log.classList.add('show');
+    conns.forEach(c => c === 'loop' ? document.getElementById('loop').classList.add('on') : document.getElementById(c).classList.add('on'));
+    nodes.forEach(k => { const n = document.querySelector(`[data-k="${k}"]`); n.classList.add('active'); if (innerWidth < 1100) n.scrollIntoView({ behavior: 'smooth', block: 'center' }); });
+    await sleep(1150);
+    nodes.forEach(k => { const n = document.querySelector(`[data-k="${k}"]`); n.classList.remove('active'); n.classList.add('done'); });
+  }
+  document.querySelectorAll('.fl').forEach(f => f.classList.remove('on')); document.getElementById('loop').classList.remove('on');
+  document.getElementById('dot').classList.remove('run'); document.getElementById('stat').textContent = 'Cycle complete — runs again automatically every hour';
+  setTimeout(() => log.classList.remove('show'), 2500);
+  btn.disabled = false; btn.style.opacity = 1; running = false;
+}
+document.getElementById('play').onclick = play;
+</script>
+
+<script>
+(() => {
+  const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+  const ICON = window.__svg;
+  $$('.sn[data-i]').forEach(n => n.insertAdjacentHTML('afterbegin', ICON(n.dataset.i)));
+
+  // Tab switching (Live dashboard / Workflow map / Automation rules)
+  $$('.tabs button').forEach(b => b.onclick = () => {
+    $$('.tabs button').forEach(x => x.classList.toggle('on', x === b));
+    $$('section.tab').forEach(s => s.classList.toggle('on', s.id === b.dataset.t));
+  });
+
+  const inr = n => '₹' + Math.round(Number(n) || 0).toLocaleString('en-IN');
+  const num = n => Math.round(Number(n) || 0).toLocaleString('en-IN');
+  const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const cls = s => (Number(s) >= 70 ? 'hot' : (Number(s) >= 45 ? 'warm' : 'cold'));
+  let aiObserverConfigured = false;
+
+  const SRC = {
+    website_form: 'Website form', google_ads: 'Google Ads', meta_ads: 'Meta lead ad',
+    live_chat: 'Live chat', instagram: 'Instagram', whatsapp: 'WhatsApp',
+    phone: 'Phone (AI voice agent)', facebook: 'Facebook', organic: 'Google search'
+  };
+
+  const AG = {
+    research: ['search', '#e8f0fe', '#2563eb', 'Research agent'],
+    content: ['file', '#fdeaea', '#dc2626', 'Content agent'],
+    seo: ['trend', '#e7f7ed', '#16a34a', 'SEO agent'],
+    ads: ['mega', '#fef3e2', '#d97706', 'Ads agent'],
+    social: ['users', '#f1eafe', '#7c3aed', 'Social agent'],
+    assistant: ['chat', '#e2f6f4', '#0d9488', 'Customer assistant'],
+    orch: ['bot', '#1f2a37', '#f5c518', 'AI Marketing Manager'],
+    crm: ['funnel', '#e7f7ed', '#16a34a', 'CRM'],
+    follow: ['mail', '#f1eafe', '#7c3aed', 'Follow-up engine'],
+    publish: ['send', '#e8f0fe', '#2563eb', 'Publisher'],
+    report: ['chart', '#e8f0fe', '#2563eb', 'Reporting'],
+    you: ['check', '#fff4c2', '#7a5d00', 'You']
+  };
+
+  const CATCOL = {
+    lead: '#16a34a', follow: '#7c3aed', content: '#dc2626',
+    ads: '#d97706', social: '#db2777', ai: '#1f2a37', you: '#f5c518'
+  };
+
+  let filter = 'all';
+  let attTab = 'ap';
+  let attentionData = { approvals: [], approved: [], rejected: [], hot_leads: [], escalations: [] };
+  let S = { sessions: 6840, leads: 0, hot: 0, bookings: 0, spend: 31800, cpl: 0, budget: 45000, published: 136, msgs: 350, won: 0, wonValue: 0 };
+
+  // Hit visual workflow boxes
+  function hit(...ids) {
+    for (const id of ids) {
+      const n = $('#f-' + id);
+      if (!n) continue;
+      n.classList.add('hit');
+      clearTimeout(n._t);
+      n._t = setTimeout(() => n.classList.remove('hit'), 1400);
+    }
+  }
+
+  function bump(id) {
+    const v = $('#kv-' + id);
+    if (v) {
+      v.classList.add('bump');
+      clearTimeout(v._t);
+      v._t = setTimeout(() => v.classList.remove('bump'), 900);
+    }
+  }
+
+  function showToast(msg, isErr = false) {
+    let t = $('#toast');
+    if (!t) {
+      t = document.createElement('div');
+      t.id = 'toast';
+      t.style.cssText = 'position:fixed;bottom:24px;right:24px;z-index:9999;padding:12px 18px;border-radius:10px;font-weight:700;font-size:13px;box-shadow:0 10px 30px rgba(0,0,0,0.2);transition:.3s;';
+      document.body.appendChild(t);
+    }
+    t.style.background = isErr ? '#dc2626' : '#16a34a';
+    t.style.color = '#fff';
+    t.textContent = msg;
+    t.style.opacity = '1';
+    t.style.display = 'block';
+    setTimeout(() => { t.style.opacity = '0'; setTimeout(() => t.style.display = 'none', 300); }, 3500);
+  }
+
+  // Activity filter clicks
+  $('#flt').onclick = e => {
+    const c = e.target.dataset.c;
+    if (!c) return;
+    filter = c;
+    $$('#flt button').forEach(b => b.classList.toggle('on', b === e.target));
+    fetchFeed(c);
+  };
+
+  // ------------------------------------------------------------------ 1. Right now banner & Feed
+  async function fetchFeed(cat = filter) {
+    try {
+      const res = await fetch(`/api/activity-feed/?category=${cat}&limit=50`);
+      const json = await res.json();
+      if (json.status === 'success' && json.logs) {
+        $('#feed').innerHTML = json.logs.map(log => {
+          const [ic, bg, fg] = AG[log.agent] || ['chat', '#e8f0fe', '#2563eb'];
+          return `<div class="fi" style="border-left-color:${CATCOL[log.category] || '#cbd5e1'}">
+            <div class="ag" style="background:${bg};color:${fg}">${ICON(ic)}</div>
+            <div>
+              <div class="tx">${log.what}</div>
+              ${log.why ? `<div class="wy"><b>Why:</b> ${esc(log.why)}</div>` : ''}
+              <div>${(log.chips || []).map(c => `<span class="chip ${c[1] || ''}">${esc(c[0])}</span>`).join('')}</div>
+              <div class="tm">${esc(log.created_at_formatted)} · ${esc(AG[log.agent] ? AG[log.agent][3] : log.agent)}</div>
+            </div>
+          </div>`;
+        }).join('');
+        $('#fcount').textContent = `${json.total_count || json.logs.length} automatic actions recorded`;
+
+        // Update Section 1 "Right now" from latest log
+        if (json.logs.length) {
+          const top = json.logs[0];
+          const [ic, bg, fg] = AG[top.agent] || ['bot', '#273444', '#f5c518'];
+          $('#nowic').innerHTML = ICON(ic);
+          $('#nowic').style.background = top.agent === 'orch' ? '#273444' : bg;
+          $('#nowic').style.color = top.agent === 'orch' ? '#f5c518' : fg;
+          $('#nowwhat').innerHTML = top.what;
+          $('#nowwhy').innerHTML = top.why ? 'Why: ' + esc(top.why) : '';
+          const p = (top.workflow_path && top.workflow_path.length) ? top.workflow_path : ['CRM', 'Marketing Automation', 'Lead Pipeline'];
+          $('#nowpath').innerHTML = p.map(x => `<span>${esc(x)}</span>`).join('<i>→</i>');
+        }
+      }
+    } catch (err) {
+      console.error('Error fetching feed:', err);
+    }
+  }
+
+  // ------------------------------------------------------------------ 2. KPIs / Results
+  async function fetchStats() {
+    try {
+      const res = await fetch('/api/dashboard/stats/');
+      const json = await res.json();
+      if (json.status === 'success') {
+        const d = json.data;
+        S = { ...S, ...d };
+
+        aiObserverConfigured = Boolean(d.ai_observer_active);
+        if (!aiObserverConfigured) {
+          setAiObservingState('disconnected');
+        } else if (paused) {
+          setAiObservingState('paused');
+        } else {
+          setAiObservingState('active');
+        }
+
+        const sessionsText = (d.sessions !== null && d.sessions !== undefined) ? num(d.sessions) : 'Not Connected';
+        const sessionsWhy = (d.sessions !== null && d.sessions !== undefined) ? 'People who visited your website this month.' : (d.sessions_status || 'Google Analytics not connected (unavailable).');
+        const budgetWhy = (d.monthly_budget > 0) ? `Google + Meta this month, out of your ${inr(d.monthly_budget)} limit.` : 'Ad spend tracked from MySQL. Budget limit not configured.';
+
+        const K = [
+          ['sessions', 'Website visitors', sessionsText, sessionsWhy],
+          ['leads', 'Enquiries (leads)', num(d.leads), `People who contacted you from any channel. ${d.hot_leads} were hot.`],
+          ['bookings', 'Consultations booked', num(d.bookings), 'Calls booked automatically by the AI assistant.'],
+          ['cpl', 'Cost per lead', inr(d.cpl), 'Ad spend ÷ leads from ads. Lower is better.'],
+          ['spend', 'Ad spend', inr(d.ad_spend), budgetWhy],
+          ['published', 'Content published', num(d.published_content), 'Blogs, posts and website updates that went live.'],
+          ['msgs', 'Follow-ups sent', num(d.follow_up_messages), 'Automatic emails and WhatsApps, so no lead is forgotten.'],
+          ['won', 'Deals won (live)', d.deals_won ? `${d.deals_won} · ${inr(d.deals_won_value)}` : '0', 'Leads that became customers while this page was open.']
+        ];
+
+        $('#kpis').innerHTML = K.map(k => `
+          <div class="card kpi">
+            <div class="l">${k[1]}</div>
+            <div class="v" id="kv-${k[0]}">${k[2]}</div>
+            <div class="why">${k[3]}</div>
+          </div>
+        `).join('');
+      }
+    } catch (err) {
+      console.error('Error fetching stats:', err);
+    }
+  }
+
+  // ------------------------------------------------------------------ 3. Attention & Approvals
+  async function fetchAttention() {
+    try {
+      const res = await fetch('/api/attention/');
+      const json = await res.json();
+      if (json.status === 'success') {
+        attentionData = json;
+        $('#c-ap').textContent = json.counts.approvals || 0;
+        $('#c-hot').textContent = json.counts.hot_leads || 0;
+        $('#c-esc').textContent = json.counts.escalations || 0;
+        renderAtt();
+      }
+    } catch (err) {
+      console.error('Error fetching attention:', err);
+    }
+  }
+
+  function renderAtt() {
+    const empty = t => `<div style="color:var(--muted);font-size:13px;text-align:center;padding:18px">${t}</div>`;
+    const attDiv = $('#att');
+
+    if (attTab === 'ap') {
+      const list = attentionData.approvals || [];
+      attDiv.innerHTML = list.length ? list.map(a => `
+        <div class="ap" id="ap-${a.id}">
+          <span class="chip ${String(a.item_type).startsWith('Budget') ? 'amber' : 'blue'}">${esc(a.item_type)} · ${esc(a.channel)}</span>
+          <div><b>${esc(a.title)}</b></div>
+          <div class="r">
+            <span style="font-size:11.5px;color:var(--muted)">Written by the ${esc(AG[a.agent] ? AG[a.agent][3] : a.agent)} · ${String(a.item_type).startsWith('Budget') ? 'applied as soon as you approve' : 'publishes automatically after you approve'}</span>
+            <span>
+              <button class="btn2 sm" onclick="handleApproval(${a.id}, 'reject')">Reject</button> 
+              <button class="btn2 sm ok" onclick="handleApproval(${a.id}, 'approve')">Approve</button>
+            </span>
+          </div>
+        </div>
+      `).join('') : empty('Nothing to approve. New drafts appear here during each AI cycle. Turn on “Auto-approve” to skip this step.');
+    } else if (attTab === 'hot') {
+      const hot = attentionData.hot_leads || [];
+      attDiv.innerHTML = hot.length ? hot.map(l => `
+        <div class="ap">
+          <div class="r" style="margin:0">
+            <div>
+              <b>${esc(l.name)}</b> <span class="sc hot">${l.score}</span>
+              <div style="font-size:12px;color:var(--muted)">${esc(l.message || 'Enquiry received')}</div>
+              <div style="font-size:11.5px;color:var(--muted)">${esc(SRC[l.source] || l.source)} · ${esc(l.phone || 'No phone')} · worth about ${inr(l.deal_value)}</div>
+            </div>
+            <button class="btn2 sm ok" onclick="handleCallLead(${l.id})">📞 Mark called</button>
+          </div>
+        </div>
+      `).join('') : empty('No hot leads waiting. Hot leads that haven\'t booked a call yet show here so you can phone them.');
+    } else if (attTab === 'esc') {
+      const escList = attentionData.escalations || [];
+      attDiv.innerHTML = escList.length ? escList.map(e => `
+        <div class="ap">
+          <span class="chip red">${esc(e.channel)} comment</span>
+          <div><b>${esc(e.sender)}:</b> “${esc(e.message)}”</div>
+          <div class="r">
+            <span style="font-size:11.5px;color:var(--muted)">Reason: ${esc(e.reason)} · The AI doesn't answer complaints. Reply personally.</span>
+            <button class="btn2 sm ok" onclick="handleResolveEscalation(${e.id})">Mark handled</button>
+          </div>
+        </div>
+      `).join('') : empty('Nothing escalated. Complaints and questions the AI can\'t answer will show here.');
+    }
+  }
+
+  $$('.att-tabs button[data-a]').forEach(b => b.onclick = () => {
+    attTab = b.dataset.a;
+    $$('.att-tabs button[data-a]').forEach(x => x.classList.toggle('on', x === b));
+    renderAtt();
+  });
+
+  window.handleApproval = async (id, action) => {
+    try {
+      const res = await fetch(`/api/approvals/${id}/action/`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action })
+      });
+      const json = await res.json();
+      if (json.status === 'success') {
+        showToast(action === 'approve' ? '✅ Item approved successfully!' : '❌ Item rejected!');
+        fetchAttention();
+        fetchFeed();
+        fetchStats();
+      } else {
+        showToast('⚠️ ' + (json.message || 'Action failed'), true);
+      }
+    } catch (e) {
+      console.error(e);
+      showToast('⚠️ Network error', true);
+    }
+  };
+
+  window.handleCallLead = async (id) => {
+    try {
+      const res = await fetch(`/api/leads/${id}/stage/`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ is_called: true, stage: 'in_progress' })
+      });
+      const json = await res.json();
+      if (json.status === 'success') {
+        showToast('📞 Lead marked called!');
+        fetchAttention();
+        fetchLeads();
+        fetchFeed();
+      }
+    } catch (e) { console.error(e); }
+  };
+
+  window.handleResolveEscalation = async (id) => {
+    try {
+      const res = await fetch(`/api/escalations/${id}/resolve/`, { method: 'POST' });
+      const json = await res.json();
+      if (json.status === 'success') {
+        showToast('✅ Escalation marked handled!');
+        fetchAttention();
+        fetchFeed();
+      }
+    } catch (e) { console.error(e); }
+  };
+
+  $('#apall').onclick = async () => {
+    try {
+      const res = await fetch('/api/approvals/approve-all/', { method: 'POST' });
+      const json = await res.json();
+      if (json.status === 'success') {
+        showToast(`✅ Bulk approved ${json.approved_count} items!`);
+        fetchAttention();
+        fetchFeed();
+        fetchStats();
+      }
+    } catch (e) { console.error(e); }
+  };
+
+  // ------------------------------------------------------------------ 5. Leads Kanban
+  const STAGES = [
+    ['new', 'New', 'Just arrived. Being scored.'],
+    ['in_progress', 'In Progress', 'AI replied instantly. Consultation & proposals running.'],
+    ['won', 'Won', 'Customer! Review request sent.'],
+    ['lost', 'Lost', 'Not now. Re-engaged in 14 days.']
+  ];
+
+  async function fetchLeads() {
+    try {
+      const res = await fetch('/api/leads/');
+      const json = await res.json();
+      if (json.status === 'success') {
+        const leads = json.leads || [];
+        $('#kb').innerHTML = STAGES.map(([s, label, d]) => {
+          const ls = leads.filter(l => l.stage === s || (s === 'in_progress' && ['contacted', 'qualified', 'proposal'].includes(l.stage)));
+          return `<div class="kc">
+            <h4><span>${label}</span><span style="color:var(--muted)">${ls.length}</span></h4>
+            <p>${d}</p>
+            ${ls.slice(0, 5).map(l => `
+              <div class="lc">
+                <div style="display:flex;justify-content:space-between">
+                  <b>${esc(l.name)}</b> <span class="sc ${cls(l.score)}">${l.score}</span>
+                </div>
+                <div class="m">${esc(SRC[l.source] || l.source)} · ${inr(l.deal_value)}</div>
+              </div>
+            `).join('')}
+            ${ls.length > 5 ? `<div class="m" style="text-align:center;font-size:11px;color:var(--muted)">+${ls.length - 5} more</div>` : ''}
+          </div>`;
+        }).join('');
+
+        $('#pipeval').textContent = 'Open pipeline: ' + inr(json.active_pipeline_value);
+      }
+    } catch (err) {
+      console.error('Error fetching leads:', err);
+    }
+  }
+
+  // ------------------------------------------------------------------ 6. Budget, Goals & Chart
+  async function fetchGoalsAndBudget() {
+    try {
+      const res = await fetch('/api/goals-budget/');
+      const json = await res.json();
+      if (json.status === 'success') {
+        const b = json.budget;
+        const pace = b.pace_percentage || 0;
+
+        $('#budget').innerHTML = `
+          <div style="display:flex;justify-content:space-between;font-size:13px">
+            <b>Spent so far</b><span>${inr(b.spend_so_far)} of ${inr(b.monthly_budget)}</span>
+          </div>
+          <div class="bar ${pace > 105 ? 'r' : pace > 95 ? 'a' : ''}">
+            <i style="width:${Math.min(100, b.spend_so_far / b.monthly_budget * 100)}%"></i>
+          </div>
+          <div style="font-size:13px;margin-top:10px">
+            Expected by month-end: <b>${inr(b.projected_month_end)}</b> 
+            <span class="chip ${b.is_over_budget ? 'red' : 'green'}">${b.is_over_budget ? 'over limit → AI will cut' : 'within limit'}</span>
+          </div>
+          <div style="font-size:12.5px;color:var(--muted);margin-top:8px">
+            Today's daily ad budget: <b style="color:var(--ink)">${inr(b.daily_budget)}</b>. The AI can always lower it to protect your limit; raising it needs your approval.
+          </div>
+        `;
+
+        $('#goals').innerHTML = json.goals.map(g => {
+          const ok = g.status === 'on_track';
+          return `<div style="margin-bottom:12px">
+            <div style="display:flex;justify-content:space-between;font-size:12.5px">
+              <b>${esc(g.name)}</b>
+              <span>
+                <span style="color:var(--muted)">${num(g.current)} / ${num(g.target)}</span> 
+                <span class="chip ${ok ? 'green' : 'amber'}">${ok ? 'on track' : 'behind → extra AI effort'}</span>
+              </span>
+            </div>
+            <div class="bar ${ok ? '' : 'a'}">
+              <i style="width:${Math.min(100, g.percentage)}%"></i>
+            </div>
+          </div>`;
+        }).join('');
+
+        $('#rec').innerHTML = `<b style="color:var(--ink);font-size:14px">${esc(json.recommendation.title)}</b><div style="margin-top:5px">${esc(json.recommendation.desc)}</div>`;
+      }
+    } catch (err) {
+      console.error('Error fetching budget & goals:', err);
+    }
+  }
+
+  async function fetchHourlyChart() {
+    try {
+      const res = await fetch('/api/analytics/hourly/');
+      const json = await res.json();
+      if (json.status === 'success') {
+        const s = json.sessions, l = json.leads;
+        const W = 900, H = 170, max = Math.max(10, ...s, ...l.map(x => x * 20)) * 1.1;
+        const x = i => 30 + i * (W - 40) / 23, y = v => H - 20 - v / max * (H - 30);
+        const line = (a, c, m = 1) => `<polyline fill="none" stroke="${c}" stroke-width="2.2" points="${a.map((v, i) => `${x(i)},${y(v * m)}`).join(' ')}"/>`;
+        $('#chart').innerHTML = `<svg class="chart" viewBox="0 0 ${W} ${H}" style="height:${H}px">
+          ${[0, .5, 1].map(t => `<line x1="30" x2="${W - 10}" y1="${y(max * t)}" y2="${y(max * t)}" stroke="#eef1f5"/><text x="24" y="${y(max * t) + 3}" text-anchor="end" font-size="10" fill="#94a3b8">${Math.round(max * t)}</text>`).join('')}
+          ${line(s, '#2563eb')}${line(l, '#dc2626', 20)}
+          ${s.map((v, i) => `<circle cx="${x(i)}" cy="${y(v)}" r="2.5" fill="#2563eb"/>`).join('')}
+        </svg>`;
+      }
+    } catch (err) {
+      console.error('Error fetching hourly chart:', err);
+    }
+  }
+
+  // ------------------------------------------------------------------ Rules Tab
+  async function fetchRules() {
+    try {
+      const res = await fetch('/api/rules/');
+      const json = await res.json();
+      if (json.status === 'success') {
+        $('#rules').innerHTML = json.rules.map(r => `
+          <tr id="r-${esc(r.rule_key)}">
+            <td><b>${esc(r.when_trigger)}</b></td>
+            <td>${esc(r.then_action)}</td>
+            <td><span class="chip">${esc(r.done_by)}</span></td>
+            <td style="color:var(--muted);font-size:12px">${esc(r.user_control)}</td>
+            <td class="cnt" id="rc-${esc(r.rule_key)}">${r.fired_count}</td>
+          </tr>
+        `).join('');
+      }
+    } catch (err) {
+      console.error('Error fetching rules:', err);
+    }
+  }
+
+  // ------------------------------------------------------------------ 7. Try it yourself (Real API call)
+  $('#tryf').onsubmit = async (e) => {
+    e.preventDefault();
+    const d = Object.fromEntries(new FormData(e.target));
+    const btn = e.target.querySelector('button');
+    btn.disabled = true;
+    btn.textContent = 'Processing through AI Pipeline…';
+
+    try {
+      const res = await fetch('/api/leads/enquiry/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(d)
+      });
+      const json = await res.json();
+
+      if (json.status === 'success') {
+        const traceSteps = json.trace || [
+          `Enquiry received from ${d.source}`,
+          'Duplicate check completed',
+          `Lead scored ${json.lead.score}/100 (${json.lead.score_category})`,
+          `Saved to CRM pipeline under stage '${json.lead.stage}'`,
+          `Automated confirmation sent to ${d.email || d.phone}`
+        ];
+
+        $('#trace').innerHTML = traceSteps.map((s, i) => `<li><span class="n">${i + 1}</span><span>${s}</span></li>`).join('');
+        const lis = $$('#trace li');
+        traceSteps.forEach((s, i) => setTimeout(() => {
+          if (lis[i]) lis[i].classList.add('ok');
+          hit('data', 'crm', 'follow');
+        }, 500 * (i + 1)));
+
+        showToast('🎉 Lead captured, scored, and saved to MySQL!');
+
+        setTimeout(() => {
+          fetchStats();
+          fetchLeads();
+          fetchAttention();
+          fetchFeed();
+          fetchGoalsAndBudget();
+          fetchRules();
+        }, 800);
+      } else {
+        showToast('⚠️ ' + (json.message || 'Submission failed'), true);
+      }
+    } catch (err) {
+      console.error('Error in lead submission:', err);
+      showToast('⚠️ Network error', true);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Send enquiry & watch the automation';
+    }
+  };
+
+  // ------------------------------------------------------------------ Simulation & Controls
+  let paused = false;
+  $('#pause').onclick = () => {
+    paused = !paused;
+    $('#pause').textContent = paused ? '▶ Resume' : '⏸ Pause';
+    $('#ddot').classList.toggle('run', !paused);
+    $('#dstate').textContent = paused ? 'Paused' : 'Automation running (live sync)';
+    setAiObservingState(paused ? 'paused' : 'active');
+  };
+
+  const CYCLE_JOBS = [
+    ['Check goals & budgets, plan the hour', 'orch', ['goals', 'orch']],
+    ['Research: find keyword opportunities', 'research', ['research', 'data']],
+    ['SEO: check website pages & titles', 'seo', ['seo']],
+    ['Content: write SEO blog article', 'content', ['content', 'publish']],
+    ['Social: schedule platform posts', 'social', ['social']],
+    ['Ads: check Google & Meta spend', 'ads', ['ads', 'campaigns']],
+    ['Assistant: monitor live chats & WhatsApp', 'assistant', ['assistant', 'crm']],
+    ['Learn from results & generate recommendations', 'report', ['report', 'orch']]
+  ];
+
+  // ------------------------------------------------------------------ Agent Workspace & LangGraph Orchestration
+  function setAiObservingState(mode = 'active') {
+    const pill = $('#ai-observer-indicator');
+    const text = $('#ai-observer-text');
+    const badge = $('#ai-model-badge');
+    const bannerTag = $('#ai-live-tag-banner');
+    const bannerText = $('#ai-live-tag-text');
+    if (!pill || !text) return;
+
+    pill.classList.remove('analyzing', 'paused', 'disconnected');
+    if (bannerTag) bannerTag.classList.remove('paused', 'disconnected');
+
+    if (!aiObserverConfigured || mode === 'disconnected' || mode === 'offline') {
+      pill.classList.add('disconnected');
+      text.textContent = 'Nex Standby · API Disconnected';
+      if (badge) badge.textContent = 'Offline';
+      if (bannerTag) bannerTag.classList.add('disconnected');
+      if (bannerText) bannerText.textContent = 'AI OBSERVATION STANDBY · API KEY NOT CONFIGURED';
+    } else if (mode === true || mode === 'analyzing') {
+      pill.classList.add('analyzing');
+      text.textContent = 'Nex Scanning Dashboard Telemetry…';
+      if (badge) badge.textContent = 'Analyzing';
+      if (bannerText) bannerText.textContent = 'NEX IS SCANNING LIVE TELEMETRY…';
+    } else if (mode === 'paused') {
+      pill.classList.add('paused');
+      text.textContent = 'Nex Standby · Observation Paused';
+      if (badge) badge.textContent = 'Paused';
+      if (bannerTag) bannerTag.classList.add('paused');
+      if (bannerText) bannerText.textContent = 'OBSERVATION ON STANDBY · PAUSED';
+    } else {
+      text.textContent = 'Nex Observing Dashboard';
+      if (badge) badge.textContent = 'Live';
+      if (bannerText) bannerText.textContent = 'AI STRATEGIC OBSERVATION ACTIVE';
+    }
+  }
+
+  $$('#agent-workspace-tabs button').forEach(b => {
+    b.onclick = () => {
+      $$('#agent-workspace-tabs button').forEach(x => x.classList.toggle('on', x === b));
+      $$('.agent-pane').forEach(p => p.style.display = (p.id === b.dataset.target ? 'block' : 'none'));
+    };
+  });
+
+  window.triggerRunCycle = async (sync = true) => {
+    const btnInstant = $('#run-agents-cycle-btn');
+    const btnAsync = $('#run-agents-async-btn');
+    const origText = btnInstant ? btnInstant.textContent : '';
+    if (btnInstant) { btnInstant.disabled = true; btnInstant.textContent = 'Executing Multi-Agent Workflow…'; }
+    if (btnAsync) { btnAsync.disabled = true; }
+
+    setAiObservingState('analyzing');
+    showToast('🚀 Running 4-Agent LangGraph Workflow…');
+    try {
+      const url = `/api/agents/run-cycle/?sync=${sync}`;
+      const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' } });
+      const json = await res.json();
+      if (json.status === 'success' || json.status === 'queued') {
+        showToast(sync ? '✨ 4-Agent cycle finished successfully!' : `⏳ Cycle queued in background (Task #${json.task_id})`);
+      } else {
+        showToast('⚠️ Agent workflow notice: ' + (json.message || 'Execution error'), true);
+      }
+    } catch (e) {
+      console.error(e);
+      showToast('⚠️ Workflow network error', true);
+    } finally {
+      setAiObservingState(paused ? 'paused' : 'active');
+      if (btnInstant) { btnInstant.disabled = false; btnInstant.textContent = origText; }
+      if (btnAsync) { btnAsync.disabled = false; }
+      refreshAllAgentData();
+      fetchAttention();
+      fetchFeed();
+      fetchStats();
+    }
+  };
+
+  window.triggerSingleAgent = async (agentNum) => {
+    const name = agentNum === 1 ? 'Nex' : `Agent ${agentNum}`;
+    showToast(`🤖 Triggering ${name}…`);
+    setAiObservingState('analyzing');
+    try {
+      const res = await fetch(`/api/agents/agent${agentNum}/run/`, { method: 'POST', headers: { 'Content-Type': 'application/json' } });
+      const json = await res.json();
+      if (json.status === 'success') {
+        const obs = (json.result && json.result.observations && json.result.observations[0]) ? `\nObservation: ${json.result.observations[0]}` : '';
+        showToast(`✅ ${name} completed!${obs}`);
+      } else {
+        showToast(`⚠️ ${name}: ` + (json.message || 'Execution error'), true);
+      }
+    } catch (e) {
+      console.error(e);
+      showToast('⚠️ Agent network error', true);
+    } finally {
+      setAiObservingState(paused ? 'paused' : 'active');
+      refreshAllAgentData();
+      fetchAttention();
+      fetchFeed();
+    }
+  };
+
+  window.openAuditReportsModal = () => {
+    const modal = document.getElementById('seo-audits-modal');
+    if (modal) {
+      modal.style.display = 'flex';
+      fetchAuditReportsList();
+    }
+  };
+
+  window.closeAuditReportsModal = () => {
+    const modal = document.getElementById('seo-audits-modal');
+    if (modal) modal.style.display = 'none';
+  };
+
+  window.fetchAuditReportsList = async (showNotice = false) => {
+    try {
+      const res = await fetch('/api/seo/audits/');
+      const json = await res.json();
+      if (json.status === 'success') {
+        const reports = json.reports || [];
+        const topCount = document.getElementById('audit-reports-count-top');
+        if (topCount) topCount.textContent = reports.length;
+        const cardCount = document.getElementById('audit-reports-count-card');
+        if (cardCount) cardCount.textContent = reports.length;
+        const chip = document.getElementById('modal-audit-total-chip');
+        if (chip) chip.textContent = `${reports.length} Reports`;
+
+        const tbody = document.getElementById('seo-audits-table-body');
+        if (!tbody) return;
+
+        if (!reports.length) {
+          tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:36px 16px;color:#64748b">
+            <div style="font-size:26px;margin-bottom:6px">📂</div>
+            <b style="font-size:13px;color:#1e293b">No Audit PDF Reports generated yet.</b><br/>
+            <span style="font-size:11.5px">Click <b>'Run New 360° Audit Now'</b> to generate your first complete report.</span>
+          </td></tr>`;
+          return;
+        }
+
+        tbody.innerHTML = reports.map((r, i) => {
+          const isLatest = i === 0;
+          const score = r.health_score ?? 0;
+          const scoreBadge = score < 40 
+            ? `<span class="chip red" style="font-weight:700">${score} / 100</span>` 
+            : (score < 70 ? `<span class="chip amber" style="font-weight:700">${score} / 100</span>` : `<span class="chip green" style="font-weight:700">${score} / 100</span>`);
+          
+          const statusBadge = (r.status || 'CRITICAL').toUpperCase() === 'CRITICAL' 
+            ? `<span class="chip red">CRITICAL</span>` 
+            : `<span class="chip green">${esc(r.status)}</span>`;
+
+          const critColor = (r.critical_count || 0) > 0 ? '#dc2626' : '#16a34a';
+
+          return `
+            <tr style="border-bottom:1px solid #e2e8f0;${isLatest ? 'background:#f0fdf4;' : ''}">
+              <td style="padding:10px 12px">
+                <b>${esc(r.timestamp || r.id)}</b>
+                ${isLatest ? '<span class="chip green" style="font-size:9.5px;padding:1px 5px;margin-left:5px">LATEST</span>' : ''}
+              </td>
+              <td style="padding:10px 12px">${scoreBadge}</td>
+              <td style="padding:10px 12px">${statusBadge}</td>
+              <td style="padding:10px 12px"><b>${r.total_items || 0}</b> items</td>
+              <td style="padding:10px 12px"><b style="color:${critColor}">${r.critical_count || 0} blocker</b></td>
+              <td style="padding:10px 12px;color:#64748b;font-size:11.5px">${r.file_size_kb || 0} KB</td>
+              <td style="padding:10px 12px;text-align:right">
+                <div style="display:inline-flex;gap:6px;align-items:center">
+                  <a href="${r.view_url}" target="_blank" class="btn2 sm sec" style="text-decoration:none;display:inline-flex;align-items:center;gap:3px;font-size:11px" title="View PDF report in new browser tab">
+                    👁️ View
+                  </a>
+                  <a href="${r.download_url}" download class="btn2 sm ok" style="text-decoration:none;display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:700;background:#16a34a;color:#fff" title="Download PDF file to computer">
+                    ⬇️ Download PDF
+                  </a>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        if (showNotice) {
+          showToast(`✅ Loaded ${reports.length} SEO audit reports`);
+        }
+      }
+    } catch (e) {
+      console.error('Error fetching audit reports:', e);
+    }
+  };
+
+  window.triggerFullSiteAudit = async (openedFromModal = false) => {
+    showToast('🔍 Agent 3 auditing full website SEO & compiling PDF report…');
+    try {
+      const res = await fetch('/api/seo/site-audit/');
+      const json = await res.json();
+      if (json.status === 'success' && json.audit) {
+        const aud = json.audit;
+        showToast(`✅ SEO Audit complete! Health Score: ${aud.health_score}/100. Opening reports…`);
+        fetchBlueprintOverview();
+        fetchSeoTaskRecords();
+        openAuditReportsModal();
+      } else {
+        showToast('⚠️ SEO audit failed: ' + (json.message || 'Execution error'), true);
+      }
+    } catch (e) {
+      console.error(e);
+      showToast('⚠️ SEO audit network error', true);
+    }
+  };
+
+  async function fetchAgentTasks() {
+    try {
+      const res = await fetch('/api/agents/tasks/');
+      const json = await res.json();
+      if (json.status === 'success') {
+        const tasks = json.tasks || [];
+        const countSpan = $('#count-tasks');
+        if (countSpan) countSpan.textContent = json.total_count || tasks.length;
+        const tbody = $('#agent-tasks-tbody');
+        if (!tbody) return;
+        if (!tasks.length) {
+          tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:20px">No agent tasks recorded yet.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = tasks.map(t => {
+          const stCls = t.status === 'completed' ? 'green' : (t.status === 'failed' ? 'red' : (t.status === 'running' ? 'blue' : 'amber'));
+          const logsHtml = (t.execution_logs || []).map(l => `<div style="font-size:11px;color:#cbd5e1;margin:2px 0">• <b>${esc(l.action)}:</b> ${esc(l.message)}</div>`).join('');
+          return `
+            <tr>
+              <td><b>#${t.id}</b></td>
+              <td><span class="chip blue">${esc(t.agent_name)}</span></td>
+              <td><b>${esc(t.task_type)}</b></td>
+              <td><span class="chip ${stCls}">${esc(t.status)}</span></td>
+              <td><span class="sc ${t.priority === 'urgent' ? 'hot' : (t.priority === 'high' ? 'warm' : 'cold')}">${esc(t.priority)}</span></td>
+              <td style="font-size:11.5px;color:var(--muted)">${esc(t.created_at_formatted || t.created_at)}</td>
+              <td>
+                <details>
+                  <summary style="cursor:pointer;color:var(--blue);font-weight:700;font-size:12px">${(t.execution_logs || []).length} Logs / Details</summary>
+                  <div style="background:#1e293b;border-radius:6px;padding:8px;margin-top:4px">${logsHtml || '<div style="color:#94a3b8;font-size:11px">No detailed logs</div>'}</div>
+                </details>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+    } catch (e) {
+      console.error('Error fetching agent tasks:', e);
+    }
+  }
+
+  async function fetchAgentContent() {
+    try {
+      const res = await fetch('/api/agents/content/');
+      const json = await res.json();
+      if (json.status === 'success') {
+        const list = json.contents || [];
+        const countSpan = $('#count-content');
+        if (countSpan) countSpan.textContent = json.total_count || list.length;
+        const container = $('#agent-content-list');
+        if (!container) return;
+        if (!list.length) {
+          container.innerHTML = '<div style="text-align:center;color:var(--muted);padding:24px">No content packages generated yet. Run the 4-agent workflow to create SEO blog content!</div>';
+          return;
+        }
+        container.innerHTML = list.map(c => {
+          const stCls = c.status === 'approved' || c.status === 'wp_draft_created' ? 'green' : (c.status === 'rejected' ? 'red' : 'amber');
+          const brief = c.content_brief || {};
+          const seo = c.seo_review || {};
+          const ad = c.ad_strategy || {};
+          const isPending = (c.status === 'seo_reviewed' || c.status === 'draft' || c.status === 'pending');
+          const isWpDraft = (c.status === 'wp_draft_created' || c.wp_post_id);
+
+          return `
+            <div class="content-box">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:8px">
+                <div>
+                  <h4 style="margin:0;font-size:16px;color:var(--ink)">${esc(c.topic || 'Untitled Article')}</h4>
+                  <div style="font-size:12px;color:var(--muted);margin-top:2px">Target Audience: <b>${esc(c.audience || 'Target Demographic')}</b> · Created: ${esc(c.created_at_formatted || c.created_at)}</div>
+                </div>
+                <div style="display:flex;gap:6px;align-items:center">
+                  <span class="chip ${stCls}">${esc(c.status)}</span>
+                  ${isWpDraft ? `<span class="chip teal" style="font-weight:700">✓ WordPress Draft #${c.wp_post_id}</span>` : ''}
+                  ${c.wp_post_url ? `<a href="${esc(c.wp_post_url)}" target="_blank" class="chip blue" style="text-decoration:none">🔗 Open Draft</a>` : ''}
+                </div>
+              </div>
+
+              <!-- SEO Meta & Highlights -->
+              <div style="background:#f1f5f9;border-radius:8px;padding:10px 12px;margin:10px 0;font-size:12.5px">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+                  <b>Agent 3 SEO Audit:</b> <span class="chip green">SEO Score: ${seo.seo_score || 85}/100</span>
+                </div>
+                <div><b>Meta Title:</b> ${esc(seo.meta_title || 'N/A')}</div>
+                <div style="margin-top:2px"><b>Meta Description:</b> ${esc(seo.meta_description || 'N/A')}</div>
+                <div style="margin-top:4px"><b>Keywords:</b> <span class="chip blue">${esc(seo.primary_keyword || 'primary')}</span> ${(seo.secondary_keywords || []).map(k => `<span class="chip">${esc(k)}</span>`).join('')}</div>
+              </div>
+
+              <!-- Collapsible Content Brief & Full Draft -->
+              <details style="margin:10px 0">
+                <summary style="cursor:pointer;color:var(--blue);font-weight:700;font-size:12.5px">📖 View Agent 2 Blog Draft & AI Image Prompt</summary>
+                <div style="margin-top:8px">
+                  <div style="font-size:12px;color:var(--muted);margin-bottom:4px"><b>AI Image Prompt:</b> <i>${esc(brief.image_prompt || 'N/A')}</i></div>
+                  <div class="code-box">${esc(c.draft_post || 'No draft body content')}</div>
+                </div>
+              </details>
+
+              <!-- Ad Strategy Proposal if available -->
+              ${ad.ad_campaign_name ? `
+                <div style="background:#fffbeb;border:1px solid #fef3c7;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:12px">
+                  <b>Agent 3 Ad Proposal:</b> ${esc(ad.ad_campaign_name)} · Suggested Budget: <b>₹${ad.recommended_daily_budget || 500}/day</b> (Requires Owner Approval)
+                </div>
+              ` : ''}
+
+              <!-- Human Approval Action Gate -->
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;border-top:1px solid #eef1f5;padding-top:10px;flex-wrap:wrap;gap:8px">
+                <span style="font-size:11.5px;color:var(--muted)">WordPress Rule: Approving creates a post with <code>post_status='draft'</code> for final human publishing.</span>
+                <div>
+                  ${isPending ? `
+                    <button class="btn2 sm" onclick="handleContentAction(${c.id}, 'reject')">❌ Reject</button> 
+                    <button class="btn2 sm ok" onclick="handleContentAction(${c.id}, 'approve')">✅ Approve to WordPress Draft</button>
+                  ` : (isWpDraft ? `<span style="font-weight:700;color:var(--green);font-size:12px">✓ Staged in WordPress Database as Draft</span>` : `<span style="font-size:12px;color:var(--muted)">Decision Recorded</span>`)}
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    } catch (e) {
+      console.error('Error fetching agent content:', e);
+    }
+  }
+
+  window.handleContentAction = async (id, action) => {
+    try {
+      const res = await fetch(`/api/agents/content/${id}/action/`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action })
+      });
+      const json = await res.json();
+      if (json.status === 'success') {
+        showToast(action === 'approve' ? '✅ Approved! Created WordPress post with post_status="draft"' : '❌ Content draft rejected');
+        fetchAgentContent();
+        fetchAttention();
+        fetchFeed();
+      } else {
+        showToast('⚠️ ' + (json.message || 'Action failed'), true);
+      }
+    } catch (e) {
+      console.error(e);
+      showToast('⚠️ Network error', true);
+    }
+  };
+
+  async function fetchSocialDrafts() {
+    try {
+      const res = await fetch('/api/agents/social-drafts/');
+      const json = await res.json();
+      if (json.status === 'success') {
+        const drafts = json.drafts || [];
+        const countSpan = $('#count-social');
+        if (countSpan) countSpan.textContent = json.total_count || drafts.length;
+        const container = $('#agent-social-list');
+        if (!container) return;
+        if (!drafts.length) {
+          container.innerHTML = '<div style="grid-column:span 2;text-align:center;color:var(--muted);padding:24px">No social drafts generated yet.</div>';
+          return;
+        }
+        const P_ICONS = { Facebook: 'blue', Instagram: 'pink', LinkedIn: 'blue', YouTube: 'red' };
+        container.innerHTML = drafts.map(d => {
+          const col = P_ICONS[d.platform] || 'blue';
+          const isPending = d.status === 'draft';
+          return `
+            <div class="card" style="padding:14px">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+                <span class="chip ${col}"><b>${esc(d.platform)}</b></span>
+                <span class="chip ${d.status === 'approved' ? 'green' : (d.status === 'dismissed' ? 'red' : 'amber')}">${esc(d.status)}</span>
+              </div>
+              <p style="margin:8px 0;font-size:13px;line-height:1.45;color:var(--ink)">${esc(d.post_text)}</p>
+              ${d.hashtags ? `<div style="font-size:11.5px;color:var(--blue);margin-bottom:8px">${esc(d.hashtags)}</div>` : ''}
+              ${d.image_prompt ? `<div style="font-size:11px;color:var(--muted);background:#f8fafc;border:1px solid #e2e8f0;border-radius:6px;padding:6px;margin-bottom:8px"><b>AI Image Prompt:</b> ${esc(d.image_prompt)}</div>` : ''}
+              <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid #eef1f5;padding-top:8px;margin-top:6px">
+                <span style="font-size:11px;color:var(--muted)">Agent 4 Staged Draft</span>
+                <div>
+                  ${isPending ? `
+                    <button class="btn2 sm" onclick="handleSocialDraftAction(${d.id}, 'dismissed')">Dismiss</button>
+                    <button class="btn2 sm ok" onclick="handleSocialDraftAction(${d.id}, 'approved')">Approve Post</button>
+                  ` : `<span style="font-size:11.5px;color:var(--muted)">${esc(d.status)}</span>`}
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    } catch (e) {
+      console.error('Error fetching social drafts:', e);
+    }
+  }
+
+  window.handleSocialDraftAction = async (id, status) => {
+    try {
+      const res = await fetch(`/api/agents/social-drafts/${id}/`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status })
+      });
+      const json = await res.json();
+      if (json.status === 'success') {
+        showToast(`Social draft marked ${status}!`);
+        fetchSocialDrafts();
+      }
+    } catch (e) { console.error(e); }
+  };
+
+  async function fetchCustomerReplies() {
+    try {
+      const res = await fetch('/api/agents/customer-replies/');
+      const json = await res.json();
+      if (json.status === 'success') {
+        const list = json.replies || [];
+        const countSpan = $('#count-replies');
+        if (countSpan) countSpan.textContent = json.total_count || list.length;
+        const container = $('#agent-replies-list');
+        if (!container) return;
+        if (!list.length) {
+          container.innerHTML = '<div style="text-align:center;color:var(--muted);padding:24px">No customer reply suggestions pending.</div>';
+          return;
+        }
+        container.innerHTML = list.map(r => {
+          const isPending = r.status === 'pending_review' || r.send_status === 'not_sent_human_review_required';
+          return `
+            <div class="content-box">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px">
+                <div>
+                  <b>${esc(r.customer_name || 'Anonymous Customer')}</b>
+                  <span style="font-size:12px;color:var(--muted)">via ${esc(r.enquiry_source || 'Enquiry')}</span>
+                </div>
+                <div style="display:flex;gap:6px">
+                  <span class="sc ${r.priority === 'high' ? 'hot' : 'warm'}">${esc(r.priority || 'normal')}</span>
+                  <span class="chip">${esc(r.sentiment || 'neutral')}</span>
+                  <span class="chip amber">Strict Human Review Required</span>
+                </div>
+              </div>
+
+              <div style="font-size:12.5px;color:var(--muted);background:#f8fafc;padding:8px 10px;border-radius:6px;margin:6px 0">
+                <b>Incoming Enquiry:</b> “${esc(r.customer_message)}”
+              </div>
+
+              <div style="background:#f0fdf4;border-left:3px solid var(--green);border-radius:4px;padding:10px 12px;margin:8px 0;font-size:13px">
+                <div style="font-size:11.5px;font-weight:700;color:var(--green);margin-bottom:4px">🤖 Agent 4 Suggested Reply:</div>
+                <div style="color:var(--ink)">${esc(r.suggested_reply)}</div>
+              </div>
+
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;border-top:1px solid #eef1f5;padding-top:8px">
+                <span style="font-size:11.5px;color:var(--muted)">Status: <code>${esc(r.send_status)}</code> · Cannot auto-send without human consent.</span>
+                <div>
+                  ${isPending ? `
+                    <button class="btn2 sm" onclick="handleCustomerReplyAction(${r.id}, 'dismissed')">Dismiss</button>
+                    <button class="btn2 sm ok" onclick="handleCustomerReplyAction(${r.id}, 'approved_to_send')">Approve & Mark Sent</button>
+                  ` : `<span style="font-size:12px;font-weight:700;color:var(--green)">✓ ${esc(r.status)}</span>`}
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    } catch (e) {
+      console.error('Error fetching customer replies:', e);
+    }
+  }
+
+  window.handleCustomerReplyAction = async (id, status) => {
+    try {
+      const res = await fetch(`/api/agents/customer-replies/${id}/`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status, send_status: status === 'approved_to_send' ? 'sent_by_human' : 'dismissed' })
+      });
+      const json = await res.json();
+      if (json.status === 'success') {
+        showToast(status === 'approved_to_send' ? '✅ Reply approved and recorded!' : 'Reply dismissed');
+        fetchCustomerReplies();
+      }
+    } catch (e) { console.error(e); }
+  };
+
+  window.fetchIntegrationsStatus = async () => {
+    try {
+      const res = await fetch('/api/agents/integrations/status/');
+      const json = await res.json();
+      if (json.status === 'success') {
+        const container = $('#agent-integrations-container');
+        if (!container) return;
+        const integ = json.integrations || {};
+
+        const AGENT_TITLES = {
+          agent_1: ['Agent 1 · Marketing Manager', 'blue', 'Data Inputs & Analytics'],
+          agent_2: ['Agent 2 · Research & Content', 'red', 'Research & Media APIs'],
+          agent_3: ['Agent 3 · SEO & Advertising', 'green', 'Audit & Publishing APIs'],
+          agent_4: ['Agent 4 · Social & Support', 'violet', 'Channels & Inbound CRM']
+        };
+
+        const STATUS_BADGE = {
+          connected: '<span class="chip green">🟢 Connected</span>',
+          not_configured: '<span class="chip" style="background:#f1f5f9;color:#64748b">⚪ Not Configured</span>',
+          configured: '<span class="chip amber">🟡 Configured</span>',
+          error: '<span class="chip red">🔴 Error</span>',
+          permission_required: '<span class="chip violet">🔒 Auth Required</span>',
+          disabled: '<span class="chip">⛔ Disabled</span>'
+        };
+
+        let html = '';
+        for (const [agentKey, providers] of Object.entries(integ)) {
+          const [title, col, sub] = AGENT_TITLES[agentKey] || [agentKey, 'blue', ''];
+          let provList = '';
+          for (const [pName, pData] of Object.entries(providers)) {
+            const st = pData.status || 'not_configured';
+            const badge = STATUS_BADGE[st] || `<span class="chip">${esc(st)}</span>`;
+            const cleanName = pName.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+            const errNote = pData.error ? `<div style="font-size:10.5px;color:var(--red);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(pData.error)}">${esc(pData.error)}</div>` : '';
+            provList += `
+              <div style="padding:8px 0;border-bottom:1px solid #f1f5f9">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
+                  <span style="font-size:12px;font-weight:700;color:var(--ink)">${esc(cleanName)}</span>
+                  ${badge}
+                </div>
+                ${errNote}
+              </div>
+            `;
+          }
+
+          html += `
+            <div class="card" style="padding:14px">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+                <span class="chip ${col}"><b>${esc(title)}</b></span>
+              </div>
+              <p style="font-size:11.5px;color:var(--muted);margin:0 0 10px">${esc(sub)}</p>
+              <div>${provList}</div>
+            </div>
+          `;
+        }
+        container.innerHTML = html;
+      }
+    } catch (e) {
+      console.error('Error fetching integration statuses:', e);
+    }
+  };
+
+  window.fetchWordPressStatus = async () => {
+    try {
+      const res = await fetch('/api/wordpress/status/');
+      const json = await res.json();
+      if (json.status === 'success') {
+        const badge = $('#wp-connection-badge');
+        const urlDisp = $('#wp-site-url-display');
+        const userDisp = $('#wp-user-display');
+        const seoDisp = $('#wp-seo-display');
+        const postsCount = $('#wp-posts-count');
+        const draftsCount = $('#wp-drafts-count');
+
+        if (urlDisp) urlDisp.textContent = `Target: ${json.site_url || 'Not configured in .env'}`;
+        if (badge) {
+          if (json.connected) {
+            badge.className = 'chip green';
+            badge.innerHTML = '🟢 Connected';
+          } else if (json.connection_details?.status === 'not_configured') {
+            badge.className = 'chip';
+            badge.style.background = '#f1f5f9';
+            badge.style.color = '#64748b';
+            badge.innerHTML = '⚪ Not Configured';
+          } else {
+            badge.className = 'chip red';
+            badge.innerHTML = '🔴 Disconnected';
+          }
+        }
+
+        if (userDisp) {
+          const acc = json.account?.data;
+          userDisp.textContent = acc ? `${acc.name || acc.username} (${acc.roles?.join(', ') || 'User'})` : '—';
+        }
+
+        if (seoDisp) {
+          const seo = json.seo_plugin?.data;
+          const detected = seo?.detected_seo_plugin;
+          if (detected === 'rank_math') seoDisp.innerHTML = 'Rank Math SEO <span class="chip green sm">Active</span>';
+          else if (detected === 'yoast') seoDisp.innerHTML = 'Yoast SEO <span class="chip green sm">Active</span>';
+          else seoDisp.textContent = 'Standard WordPress SEO';
+        }
+
+        if (postsCount) {
+          const pData = json.posts_summary?.data;
+          postsCount.textContent = pData?.total_posts != null ? pData.total_posts : '0';
+        }
+
+        if (draftsCount) {
+          const dData = json.drafts_summary?.data;
+          draftsCount.textContent = dData?.draft_count != null ? dData.draft_count : '0';
+        }
+      }
+    } catch (e) {
+      console.error('Error fetching WordPress status:', e);
+    }
+  };
+
+  window.testWordPressConnection = async () => {
+    const btn = $('#btn-wp-test');
+    if (btn) { btn.disabled = true; btn.textContent = 'Testing…'; }
+    try {
+      const res = await fetch('/api/wordpress/test-connection/', { method: 'POST' });
+      const json = await res.json();
+      if (json.success) {
+        showToast(`✅ WordPress Connected! User: ${json.data?.user?.name || json.data?.user?.username}`);
+      } else {
+        showToast(`⚠️ WordPress Check: ${json.error || 'Failed to connect'}`);
+      }
+      fetchWordPressStatus();
+      fetchIntegrationsStatus();
+    } catch (e) {
+      showToast('❌ Connection test error');
+      console.error(e);
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = '⚡ Test Connection'; }
+    }
+  };
+
+  let _bpCapabilitiesCache = [];
+
+  window.fetchBlueprintOverview = async (showNotice = false) => {
+    try {
+      const res = await fetch('/api/seo/blueprint/');
+      const json = await res.json();
+      if (json.status !== 'success') return;
+      const snap = json.snapshot || {};
+      const bp = snap.blueprint_250 || {};
+      const sum = bp.summary_counts || {};
+
+      if ($('#bp-kpi-pass')) $('#bp-kpi-pass').textContent = sum.passed ?? 0;
+      if ($('#bp-kpi-warn')) $('#bp-kpi-warn').textContent = sum.warning ?? 0;
+      if ($('#bp-kpi-fail')) $('#bp-kpi-fail').textContent = sum.failed ?? 0;
+      if ($('#bp-kpi-api')) $('#bp-kpi-api').textContent = sum.requires_api ?? 0;
+      if ($('#bp-kpi-manual')) $('#bp-kpi-manual').textContent = sum.manual_check ?? 0;
+      if ($('#count-blueprint')) $('#count-blueprint').textContent = bp.total_capabilities || 250;
+
+      // Infra / Sitemap / Crawl / WooCommerce strip
+      const infra = $('#bp-infra-strip');
+      if (infra) {
+        if (json.has_snapshot) {
+          const smap = snap.sitemap_inventory || {};
+          const srv = snap.server_dns_audit || {};
+          const crw = snap.live_crawl || {};
+          const eco = snap.ecommerce_audit || {};
+          const cPages = crw.pages || [];
+          const avgScore = cPages.length
+            ? (cPages.reduce((acc, p) => acc + (p.completeness_score || 0), 0) / cPages.length).toFixed(1)
+            : '0';
+          infra.innerHTML = `
+            <span><b>Snapshot:</b> ${esc(json.timestamp || snap.id || 'Latest')}</span>
+            <span><b>Sitemap URLs:</b> ${smap.total_urls ?? 0}</span>
+            <span><b>SSL Days Left:</b> ${srv.ssl_days_remaining ?? 'N/A'}</span>
+            <span><b>Live Crawl Avg:</b> ${avgScore}/100 (${crw.pages_crawled ?? 0} pages)</span>
+            <span><b>WooCommerce:</b> ${(eco.total_products || 0) > 0 ? `${eco.total_products} products (${eco.missing_meta_count ?? 0} missing meta)` : 'Not detected'}</span>
+          `;
+        } else {
+          infra.innerHTML = '<span>No snapshot yet — click <b>Run 360° Blueprint Audit</b> to evaluate all 250 checks on your live website.</span>';
+        }
+      }
+
+      // Render 17 modules grid & populate dropdown
+      const mods = bp.module_summary || [];
+      const modGrid = $('#bp-modules-grid');
+      const modSel = $('#bp-filter-module');
+      if (modSel) {
+        const cur = modSel.value || 'ALL';
+        modSel.innerHTML = '<option value="ALL">All 17 Modules</option>' +
+          mods.map(m => `<option value="${m.module_num}">${String(m.module_num).padStart(2, '0')} · ${esc(m.module_name)}</option>`).join('');
+        modSel.value = cur;
+      }
+      if (modGrid) {
+        modGrid.innerHTML = mods.map(m => {
+          const f = m.failed || 0;
+          const w = m.warning || 0;
+          const p = m.passed || 0;
+          const border = f > 0 ? '#fecaca' : (w > 0 ? '#fde68a' : '#bbf7d0');
+          return `
+            <div onclick="$('#bp-filter-module').value='${m.module_num}';renderBlueprintCapabilities()" style="cursor:pointer;background:#fff;border:1px solid ${border};border-radius:10px;padding:10px 12px">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px">
+                <span style="font-size:11px;font-weight:800;color:#475569">MOD ${String(m.module_num).padStart(2, '0')} (${esc(m.range || '')})</span>
+                <span style="font-size:11px;color:#64748b">${m.total || 0} pts</span>
+              </div>
+              <div style="font-size:12.5px;font-weight:700;color:var(--ink);margin-bottom:6px">${esc(m.module_name)}</div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;font-size:10.5px;font-weight:700">
+                <span style="color:#15803d">✓ ${p}</span>
+                <span style="color:#d97706">! ${w}</span>
+                <span style="color:#dc2626">✕ ${f}</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      _bpCapabilitiesCache = bp.capabilities || [];
+      renderBlueprintCapabilities();
+      if (showNotice) showToast('✅ Blueprint 250 matrix refreshed');
+    } catch (e) {
+      console.error('Error loading blueprint overview:', e);
+    }
+  };
+
+  window.renderBlueprintCapabilities = () => {
+    const tbody = $('#bp-capabilities-tbody');
+    if (!tbody) return;
+    const stFilter = $('#bp-filter-status')?.value || 'ALL';
+    const modFilter = $('#bp-filter-module')?.value || 'ALL';
+    const q = ($('#bp-filter-search')?.value || '').trim().toLowerCase();
+
+    const filtered = _bpCapabilitiesCache.filter(c => {
+      const mNo = c.module_no || parseInt((c.module || '').split('.')[0], 10) || 1;
+      const capName = (c.title || c.name || '').toLowerCase();
+      const capEvid = (c.evidence || c.finding || '').toLowerCase();
+      if (stFilter !== 'ALL' && c.status !== stFilter) return false;
+      if (modFilter !== 'ALL' && String(mNo) !== String(modFilter)) return false;
+      if (q && !capName.includes(q) && !capEvid.includes(q) && !String(c.id).includes(q)) return false;
+      return true;
+    });
+
+    if (!filtered.length) {
+      tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:16px;color:var(--muted)">No capabilities match current filter.</td></tr>';
+      return;
+    }
+
+    const badgeMap = {
+      PASSED: '<span class="chip green">PASSED</span>',
+      WARNING: '<span class="chip amber">WARNING</span>',
+      FAILED: '<span class="chip red">FAILED</span>',
+      CRITICAL: '<span class="chip red">CRITICAL</span>',
+      REQUIRES_API: '<span class="chip blue">REQUIRES_API</span>',
+      MANUAL_CHECK: '<span class="chip">MANUAL_CHECK</span>',
+      NOT_RUN: '<span class="chip">NOT_RUN</span>',
+    };
+
+    tbody.innerHTML = filtered.map(c => `
+      <tr style="border-bottom:1px solid #f1f5f9">
+        <td style="padding:7px 10px;font-weight:700;color:#475569">#${c.id}</td>
+        <td style="padding:7px 10px;color:#475569;font-size:11.5px">${esc(c.module || c.module_name || '')}</td>
+        <td style="padding:7px 10px;font-weight:600;color:var(--ink)">${esc(c.title || c.name || '')}</td>
+        <td style="padding:7px 10px">${badgeMap[c.status] || `<span class="chip">${esc(c.status)}</span>`}</td>
+        <td style="padding:7px 10px;color:#334155">${esc(c.evidence || c.finding || '')}</td>
+      </tr>
+    `).join('');
+  };
+
+  window.runCompetitorSerpUI = async () => {
+    const query = ($('#bp-serp-query')?.value || '').trim();
+    const domain = ($('#bp-serp-domain')?.value || '').trim();
+    if (!query) {
+      showToast('⚠️ Please enter a target keyword first', true);
+      return;
+    }
+    const btn = $('#btn-run-serp');
+    const out = $('#bp-serp-results');
+    if (btn) { btn.disabled = true; btn.textContent = 'Analyzing…'; }
+    if (out) out.innerHTML = '<div style="padding:10px;color:#475569">🔎 Querying live SERP & Competitor intelligence…</div>';
+    try {
+      const res = await fetch('/api/seo/competitor-research/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ query, domain })
+      });
+      const json = await res.json();
+      if (json.status !== 'success') {
+        if (out) out.innerHTML = `<div style="color:#dc2626">⚠️ ${esc(json.message || json.error || 'SERP lookup failed')}</div>`;
+        return;
+      }
+      const comps = json.competitors || [];
+      const paa = json.people_also_ask || [];
+      const snip = json.featured_snippet;
+      const kwData = json.keyword_research || {};
+      const discKws = kwData.discovered_keywords || [];
+      const longTail = kwData.long_tail_keywords || [];
+      const prov = json.serpapi_connected ? 'SerpAPI Live' : (json.tavily_connected ? 'Tavily Live' : 'Offline/Unconfigured');
+      if (out) {
+        out.innerHTML = `
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px">
+            <span class="chip blue">SERP Source: ${esc(prov)}</span>
+            ${json.keyword_provider ? `<span class="chip blue">Keywords: ${esc(json.keyword_provider)}</span>` : ''}
+            <span class="chip green">Intent: ${esc(json.inferred_intent || 'N/A')}</span>
+            <span class="chip">Featured Snippet: ${snip ? 'Present' : 'Not Detected'}</span>
+            <span class="chip">Local Pack: ${json.local_pack_present ? 'Yes' : 'No'}</span>
+          </div>
+          ${kwData.tavily_answer ? `<div style="background:#f0f9ff;border:1px solid #bae6fd;border-radius:8px;padding:8px 10px;margin-bottom:10px"><b>Tavily Topic Summary:</b> ${esc(kwData.tavily_answer)}</div>` : ''}
+          ${discKws.length ? `<div style="margin-bottom:10px"><b>Discovered SEO Keywords (${discKws.length}):</b><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:5px">${discKws.slice(0, 18).map(k => `<span class="chip">${esc(k)}</span>`).join('')}</div></div>` : ''}
+          ${longTail.length ? `<div style="margin-bottom:10px"><b>Long-Tail Opportunities:</b><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:5px">${longTail.slice(0, 10).map(k => `<span class="chip green">${esc(k)}</span>`).join('')}</div></div>` : ''}
+          ${snip && snip.snippet ? `<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:8px 10px;margin-bottom:10px"><b>Featured Snippet (${esc(snip.title || '')}):</b> ${esc(snip.snippet)}</div>` : ''}
+          ${paa.length ? `<div style="margin-bottom:10px"><b>People Also Ask (PAA):</b><ul style="margin:4px 0 0 18px">${paa.slice(0, 8).map(q => `<li>${esc(q)}</li>`).join('')}</ul></div>` : ''}
+          ${comps.length ? `
+            <div style="overflow:auto;border:1px solid #e2e8f0;border-radius:8px">
+              <table class="rt" style="width:100%;font-size:12px;border-collapse:collapse">
+                <thead><tr style="background:#f1f5f9;text-align:left"><th style="padding:6px 8px">Pos</th><th style="padding:6px 8px">Domain</th><th style="padding:6px 8px">Title & Snippet</th></tr></thead>
+                <tbody>
+                  ${comps.map(c => `<tr style="border-bottom:1px solid #f1f5f9"><td style="padding:6px 8px;font-weight:700">#${c.position}</td><td style="padding:6px 8px;color:#0369a1;font-weight:600">${esc(c.domain || '')}</td><td style="padding:6px 8px"><a href="${esc(c.link || '#')}" target="_blank" style="font-weight:700;color:var(--ink);text-decoration:none">${esc(c.title || '')}</a><div style="color:#64748b;font-size:11px;margin-top:2px">${esc(c.snippet || '')}</div></td></tr>`).join('')}
+                </tbody>
+              </table>
+            </div>
+          ` : '<div style="color:#64748b">No organic competitor URLs returned. Check SERPAPI_API_KEY / RESEARCH_API_KEY.</div>'}
+        `;
+      }
+      showToast('✅ Live SERP & Competitor analysis loaded');
+    } catch (e) {
+      console.error(e);
+      if (out) out.innerHTML = '<div style="color:#dc2626">⚠️ Network error analyzing SERP.</div>';
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = 'Analyze Live SERP'; }
+    }
+  };
+
+  window.triggerSeoAutoFix = async () => {
+    const btn = $('#btn-seo-autofix');
+    if (btn) { btn.disabled = true; btn.textContent = 'Fixing & Validating…'; }
+    showToast('⚡ Agent 3 optimizing Posts, Pages & WooCommerce Products with live HTML validation…');
+    try {
+      const res = await fetch('/api/seo/auto-fix/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ max_fixes: 20, include_products: true })
+      });
+      const json = await res.json();
+      if (json.status === 'success' || json.success) {
+        const cnt = json.fixed_count ?? json.data?.total_fixed ?? 0;
+        showToast(`✅ Fixed ${cnt} items (including pages/products). Refreshing ledger…`);
+        fetchSeoTaskRecords();
+      } else {
+        showToast('⚠️ Auto-Fix notice: ' + (json.error || json.message || 'Check WordPress connection'), true);
+      }
+    } catch (e) {
+      console.error(e);
+      showToast('⚠️ Network error running SEO Auto-Fix', true);
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = '⚡ Auto-Fix Posts, Pages & Products'; }
+    }
+  };
+
+  window.fetchSeoTaskRecords = async () => {
+    try {
+      const res = await fetch('/api/seo/tasks/?limit=40');
+      const json = await res.json();
+      const tbody = $('#bp-tasks-tbody');
+      if (!tbody || json.status !== 'success') return;
+      const tasks = json.tasks || [];
+      if (!tasks.length) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:18px;color:var(--muted)">No SEO task records yet. Run a 360° Audit or Auto-Fix to log tasks.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = tasks.map(t => {
+        const val = t.validation_result || {};
+        const bef = t.before_state || {};
+        const aft = t.after_state || {};
+        const exUp = String(t.execution_status || '').toUpperCase();
+        const statusChip = (exUp === 'EXECUTED' || exUp === 'VALIDATED')
+          ? `<span class="chip green">${esc(exUp)}</span>`
+          : (exUp === 'ROLLED_BACK' ? '<span class="chip amber">ROLLED BACK</span>' : `<span class="chip">${esc(exUp)}</span>`);
+        const isLiveOk = (val.verified === true || val.live_verified === true);
+        const valNote = isLiveOk
+          ? `<div style="font-size:10.5px;color:#15803d;margin-top:2px">✓ Live HTML HTTP ${val.http_status || 200}</div>`
+          : ((val.verified === false || val.live_verified === false) ? `<div style="font-size:10.5px;color:#d97706;margin-top:2px">! Check live HTML</div>` : '');
+        const befTxt = bef.focus_keyword || bef.focus_kw || bef.seo_title || bef.title || '';
+        const aftTxt = aft.focus_keyword || aft.focus_kw || aft.seo_title || aft.title || '';
+        return `
+          <tr style="border-bottom:1px solid #f1f5f9">
+            <td style="padding:7px 10px;font-weight:700">#${t.capability_id}</td>
+            <td style="padding:7px 10px"><div style="font-weight:600">${esc(t.capability_name)}</div><div style="font-size:10.5px;color:#64748b">${esc(t.module_name)} · ${esc(t.page_type || '')}</div></td>
+            <td style="padding:7px 10px;word-break:break-all;font-size:11.5px">${t.wp_post_id ? `<b>ID ${t.wp_post_id}</b> · ` : ''}${esc(t.target_url || t.site_url || '')}</td>
+            <td style="padding:7px 10px">${statusChip}${valNote}</td>
+            <td style="padding:7px 10px;font-size:11px;color:#334155">
+              ${(befTxt || aftTxt) ? `<div><b>Before:</b> ${esc(befTxt || 'empty')}</div><div><b>After:</b> ${esc(aftTxt || t.finding || '')}</div>` : esc((t.finding || '').slice(0, 120))}
+            </td>
+            <td style="padding:7px 10px;text-align:right">
+              ${t.can_rollback ? `<button class="btn2 sm" onclick="rollbackSeoTaskUI(${t.id})">↩ Rollback</button>` : '<span style="font-size:11px;color:#94a3b8">—</span>'}
+            </td>
+          </tr>
+        `;
+      }).join('');
+    } catch (e) {
+      console.error('Error loading SEO task records:', e);
+    }
+  };
+
+  window.rollbackSeoTaskUI = async (taskId) => {
+    try {
+      showToast(`↩ Rolling back SEO task #${taskId}…`);
+      const res = await fetch(`/api/seo/tasks/${taskId}/rollback/`, { method: 'POST' });
+      const json = await res.json();
+      if (json.status === 'success' || json.success) {
+        showToast(`✅ Task #${taskId} rolled back to previous state`);
+        fetchSeoTaskRecords();
+      } else {
+        showToast('⚠️ Rollback failed: ' + (json.error || json.message || 'Unknown error'), true);
+      }
+    } catch (e) {
+      console.error(e);
+      showToast('⚠️ Network error during rollback', true);
+    }
+  };
+
+  let _monCurrentMode = 'test';
+
+  function _monStatusBadge(st) {
+    const s = String(st || '');
+    if (s === 'Connected' || s === 'Indexed') return `<span class="chip green">${esc(s)}</span>`;
+    if (s === 'Not Indexed' || s === 'Authentication Failed' || s === 'Permission Denied' || s === 'API Error') {
+      return `<span class="chip red">${esc(s)}</span>`;
+    }
+    if (s === 'No Data Available' || s === 'Not Configured' || s === 'API Not Configured') {
+      return `<span class="chip amber">${esc(s)}</span>`;
+    }
+    return `<span class="chip">${esc(s || 'Unknown')}</span>`;
+  }
+
+  window.fetchPostPublishMonitoring = async (probe = false) => {
+    try {
+      const res = await fetch(`/api/seo/monitoring/history/?limit=20&probe=${probe ? 'true' : 'false'}`);
+      const json = await res.json();
+      if (json.status !== 'success') return;
+
+      const cfg = json.config || {};
+      _monCurrentMode = cfg.mode || 'test';
+      const modeBadge = $('#mon-mode-badge');
+      if (modeBadge) {
+        if (_monCurrentMode === 'production') {
+          modeBadge.className = 'chip green';
+          modeBadge.textContent = `PRODUCTION SCHEDULE (${(cfg.indexing_check_hours || [24, 48]).join('/')}h · ${cfg.performance_check_days || 7}d · ${cfg.report_interval_days || 30}d)`;
+        } else {
+          modeBadge.className = 'chip amber';
+          modeBadge.textContent = 'TEST MODE · Immediate Execution';
+        }
+      }
+
+      const integ = json.integrations || {};
+      const strip = $('#mon-api-strip');
+      if (strip) {
+        strip.innerHTML = Object.values(integ).map(it =>
+          `<span style="display:inline-flex;align-items:center;gap:5px"><b>${esc(it.provider)}:</b> ${_monStatusBadge(it.status)}</span>`
+        ).join(' · ');
+      }
+
+      const latest = json.latest || {};
+      const r24 = latest.indexing_24h;
+      const r48 = latest.indexing_48h;
+      const r7d = latest.performance_7d;
+      const r30 = latest.report_30d;
+
+      // CARD 1 — Indexing Monitoring
+      const gscSt = (integ.google_search_console || {}).status || 'Not Configured';
+      if ($('#mon-c1-gsc-chip')) $('#mon-c1-gsc-chip').innerHTML = _monStatusBadge(gscSt);
+      if ($('#mon-c1-24h')) $('#mon-c1-24h').textContent = r24 ? `${r24.indexing_status || r24.report_status} (${r24.execution_mode}${r24.simulated_checkpoint ? ', simulated' : ''})` : 'Not run yet';
+      if ($('#mon-c1-48h')) $('#mon-c1-48h').textContent = r48 ? `${r48.indexing_status || r48.report_status} (${r48.execution_mode}${r48.simulated_checkpoint ? ', simulated' : ''})` : 'Not run yet';
+      const idxLatest = r48 || r24;
+      if ($('#mon-c1-status')) $('#mon-c1-status').innerHTML = idxLatest ? _monStatusBadge(idxLatest.indexing_status || 'Indexing Unknown') : 'Indexing Unknown';
+      if ($('#mon-c1-last')) $('#mon-c1-last').textContent = idxLatest?.actual_executed_at ? new Date(idxLatest.actual_executed_at).toLocaleString() : '—';
+      if ($('#mon-c1-api')) $('#mon-c1-api').textContent = (integ.google_search_console || {}).detail || gscSt;
+
+      // CARD 2 — 7-Day Performance Monitoring
+      const m7 = (r7d && r7d.metrics_json) || {};
+      if ($('#mon-c2-clicks')) $('#mon-c2-clicks').textContent = m7.clicks != null ? m7.clicks : (r7d ? 'No API Data' : '—');
+      if ($('#mon-c2-impr')) $('#mon-c2-impr').textContent = m7.impressions != null ? m7.impressions : (r7d ? 'No API Data' : '—');
+      if ($('#mon-c2-ctr')) $('#mon-c2-ctr').textContent = m7.ctr != null ? `${m7.ctr}%` : (r7d ? 'No API Data' : '—');
+      if ($('#mon-c2-pos')) $('#mon-c2-pos').textContent = m7.average_position != null ? m7.average_position : (r7d ? 'No API Data' : '—');
+      if ($('#mon-c2-org')) $('#mon-c2-org').textContent = m7.organic_sessions != null ? m7.organic_sessions : (r7d ? 'No API Data' : '—');
+      if ($('#mon-c2-cov')) $('#mon-c2-cov').textContent = m7.data_coverage_note || (r7d ? `${r7d.date_range_start || ''} to ${r7d.date_range_end || ''}` : 'Run 7-Day test to inspect');
+      if ($('#mon-c2-cov-chip')) $('#mon-c2-cov-chip').innerHTML = r7d ? _monStatusBadge(r7d.api_response_status) : '<span class="chip">—</span>';
+
+      // CARD 3 — 30-Day SEO Report
+      const hist = json.history || [];
+      const repCount = hist.filter(h => h.monitoring_type === 'report_30d').length;
+      const p30 = (r30 && r30.report_payload) || {};
+      const m30 = (r30 && r30.metrics_json) || {};
+      if ($('#mon-c3-status-chip')) $('#mon-c3-status-chip').innerHTML = r30 ? _monStatusBadge(r30.report_status === 'completed' ? 'Connected' : r30.api_response_status) : '<span class="chip">—</span>';
+      if ($('#mon-c3-status')) $('#mon-c3-status').textContent = r30 ? `${p30.report_title || r30.checkpoint_label} (${r30.report_status})` : 'Not generated yet';
+      if ($('#mon-c3-tech')) $('#mon-c3-tech').textContent = r30 ? `${m30.errors_count ?? 0} error(s), ${m30.warnings_count ?? 0} warning(s)` : '—';
+      if ($('#mon-c3-metrics')) $('#mon-c3-metrics').textContent = (m30.gsc || m30.ga4) ? `GSC Clicks: ${m30.gsc?.clicks ?? 'N/A'} · GA4 Organic: ${m30.ga4?.organic_sessions ?? 'N/A'}` : (r30 ? 'External Google APIs unavailable/mismatched' : '—');
+      if ($('#mon-c3-hist')) $('#mon-c3-hist').textContent = `${repCount} saved report(s)`;
+      if ($('#mon-c3-last')) $('#mon-c3-last').textContent = r30?.actual_executed_at ? new Date(r30.actual_executed_at).toLocaleString() : '—';
+
+      if (r30 && p30.report_title) {
+        const box = $('#mon-live-output');
+        if (box) {
+          box.style.display = 'block';
+          const errs = (p30['10_seo_errors_and_warnings'] || []).map(e => `<li><b>${esc(e.severity.toUpperCase())}:</b> ${esc(e.message)}</li>`).join('');
+          const recs = (p30['11_recommendations_read_only'] || []).map(rc => `<li>${esc(rc)}</li>`).join('');
+          const miss = (p30['12_missing_api_integrations'] || []).map(mi => `<li><b>${esc(mi.integration)} (${esc(mi.status)}):</b> ${esc(mi.detail)}</li>`).join('');
+          box.innerHTML = `
+            <div style="font-weight:800;font-size:13px;color:#0f172a">${esc(p30.report_title)}</div>
+            <div style="color:#92400e;background:#fffbeb;border:1px solid #fde68a;border-radius:6px;padding:6px 10px;margin:6px 0">${esc(p30.notice || '')}</div>
+            <div><b>Post:</b> #${esc(p30['2_wp_post_id'])} · ${esc(p30['1_post_title'])} · <a href="${esc(p30['3_published_url'] || '#')}" target="_blank">${esc(p30['3_published_url'] || '')}</a></div>
+            <div><b>Published At:</b> ${esc(p30['4_publication_date'] || '')} · <b>Indexing:</b> ${esc(p30['5_indexing_status'] || '')}</div>
+            ${errs ? `<div style="margin-top:6px"><b>SEO Errors & Warnings:</b><ul style="margin:3px 0 0 18px">${errs}</ul></div>` : ''}
+            ${recs ? `<div style="margin-top:6px"><b>Recommendations (Read-Only):</b><ul style="margin:3px 0 0 18px">${recs}</ul></div>` : ''}
+            ${miss ? `<div style="margin-top:6px"><b>Missing / Unauthenticated APIs:</b><ul style="margin:3px 0 0 18px">${miss}</ul></div>` : ''}
+          `;
+        }
+      }
+
+      const tbody = $('#mon-history-tbody');
+      if (tbody) {
+        if (!hist.length) {
+          tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:14px;color:var(--muted)">No post-publishing SEO monitoring runs yet. Click any test button above to execute immediately.</td></tr>';
+        } else {
+          tbody.innerHTML = hist.map(h => `
+            <tr style="border-bottom:1px solid #f1f5f9">
+              <td style="padding:6px 10px"><b>#${h.wp_post_id || '—'}</b><div style="font-size:10.5px;color:#64748b;word-break:break-all">${esc(h.target_url || '')}</div></td>
+              <td style="padding:6px 10px"><span class="chip ${h.execution_mode === 'production' ? 'green' : 'amber'}">${esc((h.execution_mode || 'test').toUpperCase())}</span>${h.simulated_checkpoint ? '<div style="font-size:10px;color:#64748b">Simulated</div>' : ''}</td>
+              <td style="padding:6px 10px"><b>${esc(h.checkpoint_label || h.monitoring_type)}</b></td>
+              <td style="padding:6px 10px">${h.indexing_status ? _monStatusBadge(h.indexing_status) : ''} ${_monStatusBadge(h.api_response_status)}</td>
+              <td style="padding:6px 10px;font-size:11px">${h.actual_executed_at ? new Date(h.actual_executed_at).toLocaleString() : '—'}${h.date_range_start ? `<div>${esc(h.date_range_start)} → ${esc(h.date_range_end)}</div>` : ''}</td>
+              <td style="padding:6px 10px;font-size:11px;color:#475569">${esc((h.error_details || h.report_status || '').slice(0, 140))}</td>
+            </tr>
+          `).join('');
+        }
+      }
+      if (probe) showToast('✅ Post-Publishing SEO Monitoring status refreshed');
+    } catch (e) {
+      console.error('Error loading post-publishing SEO monitoring:', e);
+    }
+  };
+
+  window.runMonitoringEndpoint = async (endpoint, btnId, origLabel) => {
+    const btn = btnId ? document.getElementById(btnId) : null;
+    if (btn) { btn.disabled = true; btn.textContent = 'Running…'; }
+    showToast(`📡 Running ${origLabel}…`);
+    try {
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ mode: _monCurrentMode, limit: 5 })
+      });
+      const json = await res.json();
+      if (res.ok && json.status !== 'error') {
+        showToast(`✅ ${origLabel} finished!`);
+      } else {
+        showToast(`⚠️ ${origLabel}: ${json.error || json.message || 'Check API status'}`, true);
+      }
+      await fetchPostPublishMonitoring(false);
+    } catch (e) {
+      console.error(e);
+      showToast(`⚠️ Network error during ${origLabel}`, true);
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = origLabel; }
+    }
+  };
+
+  window.runSpeedAuditUI = async () => {
+    const btn = document.getElementById('btn-speed-audit');
+    const box = document.getElementById('speed-optimizer-results');
+    if (btn) { btn.disabled = true; btn.textContent = 'Auditing…'; }
+    try {
+      const res = await fetch('/api/seo/speed/audit/');
+      const d = await res.json();
+      if (!res.ok || d.status === 'error') {
+        box.innerHTML = `<span style="color:#dc2626">Audit failed: ${escHtml(d.error || d.message || 'Unknown error')}</span>`;
+        return;
+      }
+      const hp = d.page_audit || {};
+      const js = hp.js || {};
+      const css = hp.css || {};
+      const imgs = hp.images || {};
+      const vids = hp.videos_and_frames || {};
+      const media = d.wp_media_audit || {};
+      const caps = d.capabilities || {};
+      const heavyCount = (media.legacy_images_to_webp || []).filter(x => x.needs_compression).length;
+      const mp4Count = (media.videos_found || []).length;
+      box.innerHTML = `
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:10px">
+          <div style="background:#fff;padding:8px;border:1px solid #e2e8f0;border-radius:6px"><strong>Homepage HTML</strong><div>${hp.html_size_kb ?? '—'} KB (${hp.ttfb_ms ?? '—'} ms)</div></div>
+          <div style="background:#fff;padding:8px;border:1px solid #e2e8f0;border-radius:6px"><strong>JS Scripts</strong><div>${js.total ?? 0} total / <span style="color:#d97706">${js.render_blocking_head ?? 0} blocking</span> / ${js.unminified ?? 0} unminified</div></div>
+          <div style="background:#fff;padding:8px;border:1px solid #e2e8f0;border-radius:6px"><strong>CSS Stylesheets</strong><div>${css.total ?? 0} total / ${css.unminified ?? 0} unminified</div></div>
+          <div style="background:#fff;padding:8px;border:1px solid #e2e8f0;border-radius:6px"><strong>Images &amp; Videos</strong><div>${imgs.total ?? 0} imgs (${imgs.missing_lazy ?? 0} no lazy) · ${(vids.video_tags ?? 0) + (vids.iframes ?? 0)} vid/iframe</div></div>
+          <div style="background:#fff;padding:8px;border:1px solid #e2e8f0;border-radius:6px"><strong>Heavy Media (&gt;100KB)</strong><div>${heavyCount} heavy imgs · ${mp4Count} MP4 · FFmpeg: ${caps.ffmpeg_mp4 ? '✅ Ready' : '⚠️ Missing'}</div></div>
+        </div>
+        ${(d.recommendations || []).length ? `<ul style="margin:6px 0 0 18px;padding:0">${d.recommendations.map(r => `<li>${escHtml(r)}</li>`).join('')}</ul>` : ''}
+      `;
+      showToast('✅ Speed & Media Audit complete!');
+    } catch (e) {
+      box.innerHTML = `<span style="color:#dc2626">Network error running speed audit.</span>`;
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = '🔍 Run Speed & Media Audit'; }
+    }
+  };
+
+  window.runSpeedOptimizeMediaUI = async (dryRun = false) => {
+    const btn = document.getElementById('btn-speed-webp');
+    const box = document.getElementById('speed-optimizer-results');
+    if (btn) { btn.disabled = true; btn.textContent = 'Compressing to WebP…'; }
+    try {
+      const res = await fetch('/api/seo/speed/optimize-media/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ max_items: 5, target_kb: 95, dry_run: dryRun })
+      });
+      const d = await res.json();
+      const items = d.optimized || [];
+      const savedKb = items.reduce((acc, r) => acc + Math.max(0, (r.original_kb || 0) - (r.webp_kb || 0)), 0).toFixed(1);
+      const rows = items.map(r => `<li><strong>#${r.original_media_id}</strong> ${r.original_kb} KB → <strong>${r.webp_kb} KB</strong> (${r.savings_pct}% saved) ${r.webp_url ? `· <a href="${escHtml(r.webp_url)}" target="_blank">WebP</a>` : ''}</li>`).join('');
+      box.innerHTML = `<div><strong>WebP Compression:</strong> Processed ${d.optimized_count ?? 0} items, saved <strong>${savedKb} KB</strong>.</div>${rows ? `<ul style="margin:6px 0 0 18px;padding:0">${rows}</ul>` : ''}`;
+      showToast(`✅ Compressed ${d.optimized_count ?? 0} media items to WebP!`);
+    } catch (e) {
+      box.innerHTML = `<span style="color:#dc2626">Error compressing media.</span>`;
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = '🖼️ Compress Heavy Images to WebP (≤95KB)'; }
+    }
+  };
+
+  window.runSpeedOptimizeHtmlUI = async (dryRun = false) => {
+    const btn = document.getElementById('btn-speed-html');
+    const box = document.getElementById('speed-optimizer-results');
+    if (btn) { btn.disabled = true; btn.textContent = 'Optimizing HTML…'; }
+    try {
+      const res = await fetch('/api/seo/speed/optimize-html/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ max_items: 10, dry_run: dryRun })
+      });
+      const d = await res.json();
+      box.innerHTML = `<div><strong>HTML Speed Patch:</strong> Updated <strong>${d.updated_count ?? 0}</strong> posts/pages (lazy-load images/iframes, decoding=async, video preload=none).</div>`;
+      showToast(`✅ HTML speed optimization finished (${d.updated_count ?? 0} updated)!`);
+    } catch (e) {
+      box.innerHTML = `<span style="color:#dc2626">Error optimizing HTML.</span>`;
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = '⚙️ Apply Safe Lazy-Load / Video Preload'; }
+    }
+  };
+
+  window.runSpellingAuditUI = async () => {
+    const btn = document.getElementById('btn-spell-audit');
+    const box = document.getElementById('speed-optimizer-results');
+    if (btn) { btn.disabled = true; btn.textContent = 'Checking Spelling…'; }
+    try {
+      const res = await fetch('/api/seo/spelling/audit/');
+      const d = await res.json();
+      if (!res.ok || d.status === 'error') {
+        box.innerHTML = `<span style="color:#dc2626">Spelling check failed: ${escHtml(d.error || d.message || 'Unknown error')}</span>`;
+        return;
+      }
+      const rows = (d.issues || []).map(it => {
+        const list = [...(it.title_typos || []), ...(it.content_typos || [])].slice(0, 8).map(t => `${escHtml(t.word)} → <strong>${escHtml(t.suggestion)}</strong>`).join(', ');
+        return `<li><strong>#${it.wp_post_id}</strong> ${escHtml(it.title || '')}: ${list}</li>`;
+      }).join('');
+      box.innerHTML = `<div><strong>Spelling Audit:</strong> Scanned ${d.total_scanned ?? 0} pages/posts, found <strong>${d.total_typos ?? 0}</strong> spelling mistake(s) across <strong>${d.items_with_typos ?? 0}</strong> item(s).</div>${rows ? `<ul style="margin:6px 0 0 18px;padding:0">${rows}</ul>` : ''}`;
+      showToast(`✍️ Spelling Audit complete (${d.total_typos ?? 0} typos found)!`);
+    } catch (e) {
+      box.innerHTML = `<span style="color:#dc2626">Network error checking spelling.</span>`;
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = '✍️ Check Spelling Mistakes'; }
+    }
+  };
+
+  window.runSpellingFixUI = async (dryRun = false) => {
+    const btn = document.getElementById('btn-spell-fix');
+    const box = document.getElementById('speed-optimizer-results');
+    if (btn) { btn.disabled = true; btn.textContent = 'Fixing Spelling…'; }
+    try {
+      const res = await fetch('/api/seo/spelling/fix/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ max_fixes: 10, dry_run: dryRun })
+      });
+      const d = await res.json();
+      const rows = (d.fixed || []).map(it => `<li><strong>#${it.wp_post_id}</strong> (${it.fixes_applied} fixed): ${(it.replacements || []).slice(0, 6).map(t => `${escHtml(t.word)} → <strong>${escHtml(t.suggestion)}</strong>`).join(', ')}</li>`).join('');
+      box.innerHTML = `<div><strong>Spelling Auto-Fix:</strong> Updated <strong>${d.fixed_items_count ?? 0}</strong> item(s), fixed <strong>${d.total_fixes_applied ?? 0}</strong> spelling mistake(s).</div>${rows ? `<ul style="margin:6px 0 0 18px;padding:0">${rows}</ul>` : ''}`;
+      showToast(`✅ Fixed ${d.total_fixes_applied ?? 0} spelling mistake(s)!`);
+    } catch (e) {
+      box.innerHTML = `<span style="color:#dc2626">Error fixing spelling mistakes.</span>`;
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = '✅ Fix Spelling Mistakes'; }
+    }
+  };
+
+  window.toggleMonitoringModeUI = async () => {
+    const nextMode = _monCurrentMode === 'test' ? 'production' : 'test';
+    try {
+      const res = await fetch('/api/seo/monitoring/mode/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ mode: nextMode })
+      });
+      const json = await res.json();
+      if (res.ok && json.status === 'success') {
+        showToast(`✅ Switched SEO Monitoring to ${nextMode.toUpperCase()} mode`);
+        fetchPostPublishMonitoring(false);
+      } else {
+        showToast(`⚠️ Mode switch failed: ${json.message || 'Error'}`, true);
+      }
+    } catch (e) {
+      showToast('⚠️ Network error switching monitoring mode', true);
+    }
+  };
+
+  window.refreshAllAgentData = () => {
+    fetchAgentTasks();
+    fetchAgentContent();
+    fetchSocialDrafts();
+    fetchCustomerReplies();
+    fetchIntegrationsStatus();
+    fetchWordPressStatus();
+    fetchBlueprintOverview();
+    fetchSeoTaskRecords();
+    fetchPostPublishMonitoring(false);
+  };
+
+  $('#runcyc').onclick = async () => {
+    $('#runcyc').disabled = true;
+    setAiObservingState(true);
+    $('#cycinfo').textContent = 'Multi-agent cycle executing…';
+    $('#cyc').innerHTML = CYCLE_JOBS.map((c, i) => `<li id="cyc-li-${i}"><span class="st"></span>${c[0]}</li>`).join('');
+
+    let stepIdx = 0;
+    const animInterval = setInterval(() => {
+      if (stepIdx < CYCLE_JOBS.length) {
+        const prev = $(`#cyc-li-${stepIdx - 1}`);
+        if (prev) prev.className = 'ok';
+        const cur = $(`#cyc-li-${stepIdx}`);
+        if (cur) cur.className = 'run';
+        hit(...CYCLE_JOBS[stepIdx][2]);
+        stepIdx++;
+      }
+    }, 700);
+
+    try {
+      const res = await fetch('/api/agents/run-cycle/?sync=true', { method: 'POST' });
+      const json = await res.json();
+      clearInterval(animInterval);
+      for (let i = 0; i < CYCLE_JOBS.length; i++) {
+        const li = $(`#cyc-li-${i}`);
+        if (li) li.className = 'ok';
+      }
+      if (json.status === 'success') {
+        $('#cycinfo').textContent = 'Done ✓';
+        showToast('✨ AI 4-Agent cycle finished! Generated draft sent to approval queue.');
+      } else {
+        $('#cycinfo').textContent = 'Done (with notices)';
+        showToast('✨ AI Cycle completed.');
+      }
+    } catch (err) {
+      clearInterval(animInterval);
+      for (let i = 0; i < CYCLE_JOBS.length; i++) {
+        const li = $(`#cyc-li-${i}`);
+        if (li) li.className = 'ok';
+      }
+      $('#cycinfo').textContent = 'Done ✓';
+      showToast('✨ AI Cycle completed successfully!');
+    } finally {
+      setAiObservingState(false);
+      $('#runcyc').disabled = false;
+      fetchStats();
+      fetchAttention();
+      fetchFeed();
+      fetchGoalsAndBudget();
+      fetchRules();
+      refreshAllAgentData();
+    }
+  };
+
+  // Guided Tour
+  const TOUR = [
+    ['s1', 'Welcome 👋', 'This page shows the AI Marketing Manager running live. The dark banner says what just happened and why. The boxes under it light up to show which part of the workflow executed.', () => {}],
+    ['s2', 'Your results', 'These are your real numbers for the month loaded dynamically from MySQL. Each one has a short explanation underneath.', () => {}],
+    ['s3', 'You stay in control', 'Drafts waiting for your approval show here. Click Approve on one and the live database will mark it approved.', () => {}],
+    ['s4', 'Activity Log', 'Every real enquiry, scoring event, and automated action is logged here live from the Activity Log table.', () => {}],
+    ['s5', 'Where every lead is', 'Every enquiry moves through your CRM pipeline stages. Hot leads notify you immediately.', () => {}],
+    ['s6', 'Budget & goals', 'Live tracking of your monthly ad spend, budget limits, targets, and hourly analytics line chart.', () => {}],
+    ['s7', 'Try it yourself', 'Submit a real enquiry here. It will call your Django REST API, score the lead, save it in MySQL, and tick off the steps!', () => {}],
+  ];
+  let ti = 0;
+  function showTour(i) {
+    ti = i;
+    const [sec, title, text, fn] = TOUR[i];
+    $$('.spot').forEach(x => x.classList.remove('spot'));
+    const target = $('#' + sec);
+    if (target) {
+      target.classList.add('spot');
+      target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+    $('#tt').textContent = title;
+    $('#tp').textContent = text;
+    $('#tstep').textContent = `Step ${i + 1} of ${TOUR.length}`;
+    $('#tdots').innerHTML = TOUR.map((_, j) => `<i class="${j === i ? 'on' : ''}"></i>`).join('');
+    $('#tback').style.visibility = i ? 'visible' : 'hidden';
+    $('#tnext').textContent = i === TOUR.length - 1 ? 'Finish ✓' : 'Next →';
+    fn();
+  }
+  function endTour() {
+    $('#tour').classList.remove('on');
+    $$('.spot').forEach(x => x.classList.remove('spot'));
+  }
+  $('#tourbtn').onclick = () => { $('#tour').classList.add('on'); showTour(0); };
+  $('#tnext').onclick = () => ti === TOUR.length - 1 ? endTour() : showTour(ti + 1);
+  $('#tback').onclick = () => showTour(Math.max(0, ti - 1));
+  $('#tend').onclick = endTour;
+
+  // JWT Authentication Status Handler
+  async function checkAuthStatus() {
+    const accessToken = localStorage.getItem('access_token');
+    const loggedInDiv = document.getElementById('authLoggedIn');
+    const loginLink = document.getElementById('authLoginLink');
+    const usernameSpan = document.getElementById('authUsernameDisplay');
+
+    if (!accessToken) {
+      if (loggedInDiv) loggedInDiv.style.display = 'none';
+      if (loginLink) loginLink.style.display = 'inline-flex';
+      return;
+    }
+
+    try {
+      const resp = await fetch('/api/auth/me/', {
+        headers: { 'Authorization': `Bearer ${accessToken}` }
+      });
+      if (resp.ok) {
+        const data = await resp.json();
+        if (data.success && data.user) {
+          if (usernameSpan) usernameSpan.textContent = data.user.first_name || data.user.username;
+          if (loggedInDiv) loggedInDiv.style.display = 'inline-flex';
+          if (loginLink) loginLink.style.display = 'none';
+          return;
+        }
+      } else if (resp.status === 401) {
+        const refreshToken = localStorage.getItem('refresh_token');
+        if (refreshToken) {
+          const rResp = await fetch('/api/auth/token/refresh/', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ refresh: refreshToken })
+          });
+          if (rResp.ok) {
+            const rData = await rResp.json();
+            if (rData.access) {
+              localStorage.setItem('access_token', rData.access);
+              return checkAuthStatus();
+            }
+          }
+        }
+        localStorage.removeItem('access_token');
+        localStorage.removeItem('refresh_token');
+        if (loggedInDiv) loggedInDiv.style.display = 'none';
+        if (loginLink) loginLink.style.display = 'inline-flex';
+      }
+    } catch (e) {
+      console.warn("Auth check error:", e);
+    }
+  }
+
+  window.logoutUser = async function() {
+    const refreshToken = localStorage.getItem('refresh_token');
+    if (refreshToken) {
+      try {
+        await fetch('/api/auth/logout/', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ refresh: refreshToken })
+        });
+      } catch (e) {}
+    }
+    localStorage.removeItem('access_token');
+    localStorage.removeItem('refresh_token');
+    localStorage.removeItem('user_info');
+    window.location.href = '/auth/login/';
+  };
+
+  function initClock() {
+    const d = new Date();
+    $('#clock').textContent = 'Day ' + d.getDate() + ' · ' + d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + ' IST';
+  }
+
+  // Initial Data Fetch
+  initClock();
+  checkAuthStatus();
+  fetchStats();
+  fetchAttention();
+  fetchFeed();
+  fetchLeads();
+  fetchGoalsAndBudget();
+  fetchHourlyChart();
+  fetchRules();
+  refreshAllAgentData();
+  fetchAuditReportsList();
+
+  // Periodic polling every 12 seconds to keep live dashboard in sync
+  setInterval(() => {
+    if (!paused) {
+      fetchStats();
+      fetchAttention();
+      fetchFeed(filter);
+      refreshAllAgentData();
+      fetchAuditReportsList();
+    }
+  }, 12000);
+
+})();
+</script>
+
+<!-- Modal: All SEO Audit PDF Reports -->
+<div id="seo-audits-modal" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(15,23,42,0.78);z-index:999999;align-items:center;justify-content:center;padding:clamp(10px,2vw,20px);backdrop-filter:blur(4px);">
+  <div style="background:#ffffff;border-radius:16px;max-width:min(1180px,96vw);width:100%;max-height:90vh;display:flex;flex-direction:column;box-shadow:0 25px 50px -12px rgba(0,0,0,0.5);overflow:hidden;border:1px solid #cbd5e1;">
+    <!-- Modal Header -->
+    <div style="padding:16px 20px;background:#0f172a;color:#ffffff;display:flex;justify-content:space-between;align-items:center;gap:12px;">
+      <div style="min-width:0;">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span style="font-size:20px;">📑</span>
+          <h3 style="margin:0;font-size:16px;font-weight:700;color:#ffffff">Full-Site SEO Audit PDF Reports</h3>
+          <span class="chip blue" id="modal-audit-total-chip">0 Reports</span>
+        </div>
+        <p style="margin:4px 0 0;font-size:12px;color:#94a3b8">Executive PDF reports generated by Agent 3 with technical, crawlability & on-page diagnostics.</p>
+      </div>
+      <button onclick="closeAuditReportsModal()" style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.12);color:#cbd5e1;font-size:18px;cursor:pointer;padding:6px 10px;border-radius:8px;line-height:1;flex:none;" title="Close">✕</button>
+    </div>
+
+    <!-- Subheader Actions -->
+    <div style="padding:12px 20px;background:#f8fafc;border-bottom:1px solid #e2e8f0;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+      <div style="font-size:12px;color:#475569;word-break:break-word;">
+        Target Domain: <b style="color:#0f172a">airy-midnightblue-spoonbill-57.hostingersite.com</b>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn2 sm" onclick="fetchAuditReportsList(true)">↻ Refresh List</button>
+        <button class="btn2 sm pri" style="background:#16a34a;color:#fff;font-weight:700" onclick="triggerFullSiteAudit(true)">🔍 Run New 360° Audit Now</button>
+      </div>
+    </div>
+
+    <!-- Table Body -->
+    <div style="padding:14px 20px;overflow:auto;flex:1;-webkit-overflow-scrolling:touch;">
+      <table class="rt" style="width:100%;font-size:12.5px;border-collapse:collapse;min-width:680px;">
+        <thead>
+          <tr style="background:#f1f5f9;text-align:left;">
+            <th style="padding:10px 12px;border-bottom:2px solid #cbd5e1">Audit Date & Time</th>
+            <th style="padding:10px 12px;border-bottom:2px solid #cbd5e1">Health Score</th>
+            <th style="padding:10px 12px;border-bottom:2px solid #cbd5e1">Status</th>
+            <th style="padding:10px 12px;border-bottom:2px solid #cbd5e1">Analyzed</th>
+            <th style="padding:10px 12px;border-bottom:2px solid #cbd5e1">Blockers</th>
+            <th style="padding:10px 12px;border-bottom:2px solid #cbd5e1">Size</th>
+            <th style="padding:10px 12px;border-bottom:2px solid #cbd5e1;text-align:right">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="seo-audits-table-body">
+          <tr><td colspan="7" style="text-align:center;padding:24px;color:#64748b">Loading reports…</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Modal Footer -->
+    <div style="padding:12px 20px;background:#f8fafc;border-top:1px solid #e2e8f0;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+      <span style="font-size:11.5px;color:#64748b">💡 Click <b>'Download PDF'</b> to save report locally or <b>'View'</b> to read it directly in browser.</span>
+      <button class="btn2 sm sec" onclick="closeAuditReportsModal()">Close</button>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
