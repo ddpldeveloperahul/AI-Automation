@@ -1,0 +1,112 @@
+{
+  "dashboard_data": {
+    "website_visitors": null,
+    "leads_count": null,
+    "hot_leads_count": null,
+    "ad_spend": 31800.0,
+    "monthly_budget": 45000.0,
+    "ad_spend_percent": null,
+    "source": "db_query"
+  },
+  "integrations_status": {
+    "google_analytics": {
+      "success": false,
+      "status": "not_configured",
+      "provider": "google_analytics",
+      "data": null,
+      "error": "GA4_PROPERTY_ID is not configured in .env"
+    },
+    "google_search_console": {
+      "success": false,
+      "status": "not_configured",
+      "provider": "google_search_console",
+      "data": null,
+      "error": "GOOGLE_SEARCH_CONSOLE_SITE_URL is not configured in .env"
+    },
+    "meta_ads": {
+      "success": false,
+      "status": "not_configured",
+      "provider": "meta_ads",
+      "data": null,
+      "error": "META_ACCESS_TOKEN or META_AD_ACCOUNT_ID is not configured in .env"
+    },
+    "google_ads": {
+      "success": false,
+      "status": "not_configured",
+      "provider": "google_ads",
+      "data": null,
+      "error": "GOOGLE_ADS_DEVELOPER_TOKEN or GOOGLE_ADS_CUSTOMER_ID not configured in .env"
+    },
+    "linkedin_campaigns": {
+      "success": false,
+      "status": "not_configured",
+      "provider": "linkedin_ads",
+      "data": null,
+      "error": "LINKEDIN_ACCESS_TOKEN or LINKEDIN_ORGANIZATION_ID is not configured in .env"
+    },
+    "youtube_analytics": {
+      "success": false,
+      "status": "not_configured",
+      "provider": "youtube_analytics",
+      "data": null,
+      "error": "YOUTUBE_API_KEY or YOUTUBE_CHANNEL_ID is not configured in .env"
+    },
+    "wordpress": {
+      "success": false,
+      "status": "permission_required",
+      "provider": "wordpress",
+      "data": {
+        "connected": false,
+        "user": {
+          "id": 2,
+          "username": "developerscan",
+          "name": "Arjun Mishra",
+          "roles": []
+        },
+        "permissions": {
+          "can_edit_posts": false
+        },
+        "site_url": "https://airy-midnightblue-spoonbill-57.hostingersite.com",
+        "draft_only_enforced": true
+      },
+      "error": "WordPress user account lacks 'edit_posts' capability."
+    }
+  },
+  "llm_analysis": {
+    "duration_seconds": 0.0,
+    "generation_source": null,
+    "is_fallback": null,
+    "observations": [
+      "Research & Content cycle ready to identify keyword growth areas."
+    ],
+    "errors": []
+  },
+  "task_assignment": {
+    "planned_count": 2,
+    "created_task_ids": [
+      49,
+      27
+    ],
+    "deduplication_working": true,
+    "db_tasks": [
+      {
+        "id": 49,
+        "agent": "agent_2",
+        "type": "content_generation",
+        "status": "pending"
+      },
+      {
+        "id": 27,
+        "agent": "agent_4",
+        "type": "customer_support",
+        "status": "pending"
+      }
+    ]
+  },
+  "approval_management": {
+    "approval_id": 21,
+    "initial_status": "pending",
+    "gatekeeping_enforced": true,
+    "direct_publish_prevented": true
+  }
+}

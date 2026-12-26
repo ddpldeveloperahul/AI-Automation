@@ -1,0 +1,43 @@
+{
+  "execution_time_seconds": 15.05,
+  "status": "seo_review_completed",
+  "content_id": 21,
+  "seo_audit": {
+    "seo_score": null,
+    "assessment": "Strong foundational content with good keyword intent",
+    "primary_keyword": "Keyword Growth Strategy",
+    "keyword_density_assessment": null,
+    "heading_structure_analysis": null,
+    "internal_linking_suggestions": [],
+    "content_recommendations": []
+  },
+  "revised_content": {
+    "revised_title": "Keyword Growth Strategy for Small Businesses",
+    "meta_description": "Learn how small businesses can implement a keyword growth strategy to boost organic traffic and generate leads effectively.",
+    "slug": null,
+    "revised_body_length": 2421
+  },
+  "advertising_proposal": {
+    "campaign_name": null,
+    "campaign_objective": "Lead Generation",
+    "target_audience": null,
+    "ad_platforms": [],
+    "ad_angles": [],
+    "budget_allocation": {},
+    "hypothetical_budget": "\u20b910,000",
+    "is_safe_proposal_only": true
+  },
+  "database_verification": {
+    "content_id": 21,
+    "has_seo_review_in_db": true,
+    "revised_title_saved": "Keyword Growth Strategy for Small Businesses",
+    "has_ad_proposal_in_db": true,
+    "status_in_db": "seo_reviewed"
+  },
+  "approval_handover": {
+    "gate_status": "submitted_for_human_approval",
+    "approval_id": 22,
+    "approval_status": "pending",
+    "gatekeeping_confirmed": true
+  }
+}

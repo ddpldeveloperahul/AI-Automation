@@ -1439,6 +1439,37 @@ def seo_audit_view_api(request, filename):
     return FileResponse(open(filepath, 'rb'), as_attachment=False, filename=safe_name, content_type='application/pdf')
 
 
+@api_view(['DELETE', 'POST'])
+@permission_classes([HasAgentExecutionPermission])
+def seo_audit_delete_api(request, filename):
+    """
+    Deletes a specific SEO Audit PDF report and its companion JSON/snapshot files.
+    """
+    import os
+    from ai_app.seo_pdf_generator import get_audits_directory
+
+    audits_dir = get_audits_directory()
+    safe_name = os.path.basename(filename)
+    if not safe_name.endswith('.pdf'):
+        return Response({"status": "error", "message": "Invalid PDF filename."}, status=400)
+
+    filepath = os.path.join(audits_dir, safe_name)
+    if not os.path.exists(filepath):
+        return Response({"status": "error", "message": "Audit report not found."}, status=404)
+
+    os.remove(filepath)
+    base_name = os.path.splitext(safe_name)[0]
+    for extra in (f"{base_name}.json", f"{base_name}_snapshot.json"):
+        extra_path = os.path.join(audits_dir, extra)
+        if os.path.exists(extra_path):
+            try:
+                os.remove(extra_path)
+            except Exception:
+                pass
+
+    return Response({"status": "success", "deleted": safe_name})
+
+
 @api_view(['POST'])
 def seo_auto_fix_api(request):
     """
@@ -1868,6 +1899,67 @@ def seo_spelling_fix_api(request):
             dry_run=dry_run,
         )
     )
+
+
+@api_view(['POST'])
+@permission_classes([HasAgentExecutionPermission])
+def seo_run_full_website_seo_api(request):
+    """
+    One-click Full Website SEO pipeline:
+      1. Auto-fix missing Yoast Focus KW, Meta Description & long Titles
+      2. Fix genuine spelling mistakes (skipping human names)
+      3. Compress heavy JPG/PNG images to <= 95 KB WebP
+      4. Apply safe lazy-load / async / video preload HTML optimizations
+      5. Run 360-degree Blueprint Audit & generate Before/After PDF report
+    """
+    import ai_app.agent3 as agent3
+    from ai_app.seo_pdf_generator import generate_seo_audit_pdf
+    from ai_app.speed_optimizer import (
+        fix_wordpress_images_alt_and_title,
+        optimize_wordpress_content_speed_html,
+        optimize_wordpress_media_to_webp,
+    )
+    from ai_app.spell_checker import fix_wordpress_spelling_mistakes
+
+    yoast_res = agent3.auto_fix_existing_posts_seo(max_fixes=50, include_products=True)
+    cat_seo_res = agent3.fix_product_categories_seo_via_bridge()
+    elementor_h1_res = agent3.fix_elementor_h1_hierarchy_via_bridge(max_pages=30)
+    schema_res = agent3.ensure_local_business_schema_via_bridge()
+    img_attr_res = fix_wordpress_images_alt_and_title(max_items=None, dry_run=False)
+    spell_res = fix_wordpress_spelling_mistakes(max_fixes=20, include_products=True, dry_run=False)
+    webp_res = optimize_wordpress_media_to_webp(max_items=5, target_kb=95, dry_run=False)
+    html_res = optimize_wordpress_content_speed_html(max_items=10, dry_run=False)
+    cache_res = agent3.clear_wordpress_cache_via_bridge()
+    audit_data = agent3.audit_full_website_seo(check_broken_links=False)
+
+    pdf_meta = {}
+    try:
+        pdf_meta = generate_seo_audit_pdf(audit_data)
+    except Exception as exc:
+        logger.error(f"Full Website SEO PDF generation failed: {exc}")
+        pdf_meta = {"error": str(exc)}
+
+    pdf_filename = pdf_meta.get("filename")
+    return Response({
+        "status": "success",
+        "yoast_fixed": (yoast_res.get("data") or {}).get("total_fixed", 0),
+        "product_categories_fixed": cat_seo_res.get("updated_count", 0),
+        "elementor_h1_fixed": elementor_h1_res.get("fixed_count", 0),
+        "schema_updated": schema_res.get("updated", False),
+        "cache_cleared": cache_res.get("status") == "success",
+        "images_alt_title_fixed": img_attr_res.get("total_updated", 0),
+        "media_alt_title_updated": img_attr_res.get("media_updated_count", 0),
+        "content_img_alt_title_updated": img_attr_res.get("content_updated_count", 0),
+        "spelling_fixed": spell_res.get("total_fixes_applied", 0),
+        "webp_optimized": webp_res.get("optimized_count", 0),
+        "html_speed_updated": html_res.get("updated_count", 0),
+        "health_score": audit_data.get("health_score"),
+        "site_status": audit_data.get("status"),
+        "blueprint_summary": (audit_data.get("blueprint_250") or {}).get("summary_counts", {}),
+        "pdf": pdf_meta,
+        "pdf_view_url": f"/api/seo/audits/{pdf_filename}/view/" if pdf_filename else None,
+    })
+
 
 
 

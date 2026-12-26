@@ -1,0 +1,40 @@
+{
+  "Branch 1 - Pending": {
+    "status": "PASS",
+    "cycle_status": "completed",
+    "duration_seconds": 29.83,
+    "approval_id": 23,
+    "approval_status": "pending",
+    "is_strictly_pending": true,
+    "unapproved_social_drafts_blocked": true,
+    "workflow_trace": [
+      "Initiating Autonomous Multi-Agent Cycle.",
+      "Step 1: Agent 1 (Marketing Manager) inspecting dashboard KPIs and planning jobs.",
+      "Agent 1 planned/verified 2 tasks without duplication.",
+      "Step 2: Agent 2 (Research & Content) drafting SEO blog and marketing brief.",
+      "Agent 2 created blog draft (Content #22) [OpenAI LLM].",
+      "Step 3: Agent 3 (SEO & Ads) conducting SEO content audit and preparing ad strategy.",
+      "Agent 3 completed SEO review and advertising proposal [OpenAI LLM].",
+      "Step 4: Agent 1 evaluating Agent 3 output and registering in Human Approval Queue.",
+      "Submitted to Approval Queue (Approval #23). Awaiting Business Owner decision.",
+      "Step 6: Orchestrator final inspection complete. All MySQL records persisted and dashboard updated."
+    ]
+  },
+  "Branch 2 - Rejected": {
+    "status": "PASS",
+    "http_status": 200,
+    "approval_status": "rejected",
+    "rejection_confirmed": true,
+    "social_drafts_still_blocked": true
+  },
+  "Branch 3 - Approved": {
+    "status": "PASS",
+    "http_status": 200,
+    "approval_id": 24,
+    "approval_status": "approved",
+    "approval_confirmed": true,
+    "local_wp_post_id": 2211,
+    "local_wp_status": "draft",
+    "safe_draft_only": true
+  }
+}

@@ -1,0 +1,105 @@
+name: AI Automation CI/CD Pipeline
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  test-and-verify:
+    name: Django Check, Migrations & Unit Tests
+    runs-on: ubuntu-latest
+
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: u847401794_pdmfp_data
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -proot"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.10
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+          cache: "pip"
+
+      - name: Install system dependencies for MySQL & Pillow
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y default-libmysqlclient-dev build-essential pkg-config ffmpeg
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install pyspellchecker
+
+      - name: Wait for MySQL readiness
+        run: |
+          for i in $(seq 1 30); do
+            mysqladmin ping -h 127.0.0.1 -uroot -proot --silent && break
+            sleep 2
+          done
+
+      - name: Run Django system check
+        env:
+          DJANGO_SETTINGS_MODULE: AI_Automation.settings
+          SECRET_KEY: ci-temporary-secret-key
+          DEBUG: "True"
+        run: python manage.py check
+
+      - name: Check for missing Django migrations
+        env:
+          DJANGO_SETTINGS_MODULE: AI_Automation.settings
+          SECRET_KEY: ci-temporary-secret-key
+          DEBUG: "True"
+        run: python manage.py makemigrations --check --dry-run
+
+      - name: Run automated SEO, Speed, Spelling & Monitoring tests
+        env:
+          DJANGO_SETTINGS_MODULE: AI_Automation.settings
+          SECRET_KEY: ci-temporary-secret-key
+          AGENT_SECRET_KEY: ci-agent-secret
+          DEBUG: "True"
+        run: |
+          python manage.py test \
+            ai_app.tests.PostPublishSeoMonitoringTestCase \
+            ai_app.tests.SpeedOptimizerTestCase \
+            ai_app.tests.SpellingCheckerTestCase \
+            --verbosity=2
+
+  deploy:
+    name: Deploy to Production Server
+    needs: test-and-verify
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Deploy via SSH
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_KEY }}
+          port: ${{ secrets.SSH_PORT || 22 }}
+          script: |
+            cd ${{ secrets.DEPLOY_PATH }}
+            git pull origin main
+            source venv/bin/activate
+            pip install -r requirements.txt
+            python manage.py migrate --noinput
+            python manage.py check
+            sudo systemctl restart gunicorn || sudo systemctl restart ai-automation || true

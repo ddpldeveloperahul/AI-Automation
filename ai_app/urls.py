@@ -79,6 +79,7 @@ urlpatterns = [
     path("api/seo/audits/", views.seo_audits_list_api, name="api_seo_audits_list"),
     path("api/seo/audits/<str:filename>/download/", views.seo_audit_download_api, name="api_seo_audit_download"),
     path("api/seo/audits/<str:filename>/view/", views.seo_audit_view_api, name="api_seo_audit_view"),
+    path("api/seo/audits/<str:filename>/delete/", views.seo_audit_delete_api, name="api_seo_audit_delete"),
 
     # Post-Publishing SEO Monitoring Endpoints (Features A, B & C)
     path("api/seo/monitoring/run-all/", views.seo_monitoring_run_all_api, name="api_seo_monitoring_run_all"),
@@ -97,4 +98,7 @@ urlpatterns = [
     # Spelling & Typo Audit / Auto-Fix Endpoints
     path("api/seo/spelling/audit/", views.seo_spelling_audit_api, name="api_seo_spelling_audit"),
     path("api/seo/spelling/fix/", views.seo_spelling_fix_api, name="api_seo_spelling_fix"),
+
+    # One-Click Full Website SEO Pipeline
+    path("api/seo/run-full-website-seo/", views.seo_run_full_website_seo_api, name="api_seo_run_full_website_seo"),
 ]

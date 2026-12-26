@@ -638,3 +638,236 @@ def optimize_wordpress_content_speed_html(
         "updated": updated_items,
         "errors": errors,
     }
+
+
+def _derive_image_label(src_or_slug: str, fallback_title: str = "") -> str:
+    """Derive a clean, human-readable image ALT/Title label from a filename or fallback title."""
+    raw = str(src_or_slug or "").split("?")[0].rstrip("/").split("/")[-1]
+    stem = raw.rsplit(".", 1)[0] if "." in raw else raw
+    # Strip common WP dimension/opt suffixes like -300x200, -scaled, -opt-1
+    import re
+    stem = re.sub(r'-(?:\d+x\d+|scaled|opt-\d+|rotated)$', '', stem, flags=re.IGNORECASE)
+    cleaned = re.sub(r'[-_]+', ' ', stem).strip()
+    if cleaned and not cleaned.isdigit() and len(cleaned) >= 3:
+        label = cleaned.title()
+    elif fallback_title:
+        label = re.sub(r'<[^>]+>', '', fallback_title).strip()
+    else:
+        label = "Perth Garden Lights Outdoor Lighting"
+    if "perth" not in label.lower() and "lighting" not in label.lower() and "light" not in label.lower():
+        label = f"{label} - Outdoor Lighting Perth"
+    return label[:120]
+
+
+def fix_wordpress_images_alt_and_title(
+    max_items: Optional[int] = None,
+    dry_run: bool = False,
+) -> Dict[str, Any]:
+    """
+    Scans ALL paginated WordPress Media Library items AND Posts/Pages/Products HTML <img> tags
+    for missing/generic ALT or Title attributes and populates them via WP REST API.
+    """
+    from ai_app.models import SeoTaskRecord
+
+    site_url = (get_wordpress_site_url() or "").rstrip("/")
+    headers = get_wordpress_auth_header()
+    if not site_url or not headers:
+        return {"status": "error", "error": "WordPress REST credentials not configured"}
+
+    media_updated: List[Dict[str, Any]] = []
+    content_updated: List[Dict[str, Any]] = []
+    errors: List[str] = []
+    total_media_scanned = 0
+
+    def _is_generic_title(t: str) -> bool:
+        low = t.lower().strip()
+        if not low:
+            return True
+        if low.endswith((".jpg", ".jpeg", ".png", ".webp", ".gif")):
+            return True
+        if "-" in low and " " not in low:
+            return True
+        if low.startswith(("img_", "dsc_", "pxl_", "pexels-", "untitled", "whatsapp image")):
+            return True
+        return False
+
+    # 1. Media Library (ALL pages): fix missing alt_text or generic/missing title
+    page_num = 1
+    while True:
+        if max_items is not None and len(media_updated) >= max_items:
+            break
+        try:
+            rm = requests.get(
+                f"{site_url}/wp-json/wp/v2/media?per_page=100&page={page_num}",
+                headers=headers,
+                timeout=REQ_TIMEOUT,
+            )
+            if rm.status_code == 400:
+                break
+            if rm.status_code != 200 or not isinstance(rm.json(), list) or not rm.json():
+                break
+            items = rm.json()
+            total_pages = int(rm.headers.get("X-WP-TotalPages", page_num) or page_num)
+        except Exception as exc:
+            errors.append(f"Media Library scan page {page_num} failed: {exc}")
+            break
+
+        for m in items:
+            if max_items is not None and len(media_updated) >= max_items:
+                break
+            mid = m.get("id")
+            if not mid:
+                continue
+            mime = str(m.get("mime_type") or "")
+            if mime and not mime.startswith("image/"):
+                continue
+            total_media_scanned += 1
+            curr_alt = str(m.get("alt_text") or "").strip()
+            curr_title = str((m.get("title") or {}).get("rendered") or "").strip()
+            src_url = str(m.get("source_url") or "")
+            label = _derive_image_label(src_url or m.get("slug", ""))
+
+            needs_alt = not bool(curr_alt)
+            needs_title = _is_generic_title(curr_title)
+            if not (needs_alt or needs_title):
+                continue
+
+            payload = {}
+            if needs_alt:
+                payload["alt_text"] = label
+            if needs_title:
+                payload["title"] = label
+
+            if not dry_run:
+                up = requests.post(f"{site_url}/wp-json/wp/v2/media/{mid}", headers=headers, json=payload, timeout=REQ_TIMEOUT)
+                if up.status_code not in (200, 201):
+                    errors.append(f"Media #{mid} HTTP {up.status_code}")
+                    continue
+                try:
+                    SeoTaskRecord.objects.create(
+                        capability_id=8,
+                        capability_name="Image ALT & Title Optimization",
+                        module_name="01. Basic SEO & Website Foundations",
+                        site_url=site_url,
+                        target_url=src_url or f"{site_url}/?attachment_id={mid}",
+                        wp_post_id=int(mid),
+                        page_type="media",
+                        finding=f"Populated missing Media Library {'ALT' if needs_alt else ''}{' & ' if (needs_alt and needs_title) else ''}{'Title' if needs_title else ''}.",
+                        why_it_matters="Descriptive image ALT and Title attributes improve image search indexing and accessibility.",
+                        priority="medium",
+                        proposed_action="Verify image ALT & Title in WordPress Media Library.",
+                        approval_status="approved",
+                        execution_status="executed",
+                        before_state={"media_id": mid, "alt_text": curr_alt, "title": curr_title},
+                        after_state={"media_id": mid, "alt_text": payload.get("alt_text", curr_alt), "title": payload.get("title", curr_title)},
+                    )
+                except Exception:
+                    pass
+
+            media_updated.append({
+                "media_id": mid,
+                "alt_text": payload.get("alt_text", curr_alt),
+                "title": payload.get("title", curr_title),
+                "dry_run": dry_run,
+            })
+
+        if page_num >= total_pages:
+            break
+        page_num += 1
+
+    # 2. Posts / Pages / Products HTML <img> tags (ALL pages): add missing alt="..." and title="..."
+    for ep in ("posts", "pages", "product"):
+        ep_page = 1
+        while True:
+            if max_items is not None and len(content_updated) >= max_items:
+                break
+            try:
+                r = requests.get(
+                    f"{site_url}/wp-json/wp/v2/{ep}?status=publish,draft&per_page=100&page={ep_page}&context=edit",
+                    headers=headers,
+                    timeout=REQ_TIMEOUT,
+                )
+                if r.status_code == 400:
+                    break
+                if r.status_code != 200 or not isinstance(r.json(), list) or not r.json():
+                    break
+                ep_items = r.json()
+                ep_total_pages = int(r.headers.get("X-WP-TotalPages", ep_page) or ep_page)
+            except Exception as exc:
+                errors.append(f"Fetch {ep} page {ep_page} for image attributes failed: {exc}")
+                break
+
+            for item in ep_items:
+                if max_items is not None and len(content_updated) >= max_items:
+                    break
+                pid = int(item.get("id"))
+                raw_html = (item.get("content") or {}).get("raw") or (item.get("content") or {}).get("rendered") or ""
+                if not raw_html or "<img" not in raw_html.lower():
+                    continue
+                item_title = str((item.get("title") or {}).get("rendered") or "")
+
+                soup = BeautifulSoup(raw_html, "html.parser")
+                img_changes = 0
+                for img in soup.find_all("img"):
+                    src = img.get("src") or img.get("data-src") or ""
+                    label = _derive_image_label(src, fallback_title=item_title)
+                    if not str(img.get("alt") or "").strip():
+                        img["alt"] = label
+                        img_changes += 1
+                    if not str(img.get("title") or "").strip():
+                        img["title"] = label
+                        img_changes += 1
+
+                if img_changes == 0:
+                    continue
+
+                new_html = str(soup)
+                if not dry_run:
+                    up = requests.post(f"{site_url}/wp-json/wp/v2/{ep}/{pid}", headers=headers, json={"content": new_html}, timeout=REQ_TIMEOUT)
+                    if up.status_code not in (200, 201):
+                        errors.append(f"{ep}/{pid} img alt/title update HTTP {up.status_code}")
+                        continue
+                    try:
+                        SeoTaskRecord.objects.create(
+                            capability_id=8,
+                            capability_name="Image ALT & Title Optimization",
+                            module_name="01. Basic SEO & Website Foundations",
+                            site_url=site_url,
+                            target_url=item.get("link") or f"{site_url}/?p={pid}",
+                            wp_post_id=pid,
+                            page_type=ep.rstrip("s"),
+                            finding=f"Added {img_changes} missing <img> alt/title attribute(s) in {ep} content.",
+                            why_it_matters="Ensures rendered HTML <img> elements carry both alt and title attributes for SEO checkers.",
+                            priority="medium",
+                            proposed_action="Check post/page HTML source or SEO extension.",
+                            approval_status="approved",
+                            execution_status="executed",
+                            before_state={"endpoint_type": ep, "content_length": len(raw_html)},
+                            after_state={"endpoint_type": ep, "content_length": len(new_html), "img_attributes_added": img_changes},
+                        )
+                    except Exception:
+                        pass
+
+                content_updated.append({
+                    "wp_post_id": pid,
+                    "endpoint": ep,
+                    "url": item.get("link", ""),
+                    "img_attributes_added": img_changes,
+                    "dry_run": dry_run,
+                })
+
+            if ep_page >= ep_total_pages:
+                break
+            ep_page += 1
+
+    return {
+        "status": "success",
+        "dry_run": dry_run,
+        "total_media_scanned": total_media_scanned,
+        "media_updated_count": len(media_updated),
+        "content_updated_count": len(content_updated),
+        "total_updated": len(media_updated) + len(content_updated),
+        "media_updated": media_updated,
+        "content_updated": content_updated,
+        "errors": errors,
+    }

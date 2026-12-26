@@ -186,6 +186,14 @@ def get_wordpress_site_url() -> Optional[str]:
     url = get_env("WORDPRESS_SITE_URL")
     return url.rstrip("/") if url else None
 
+def get_ai_seo_bridge_base() -> Optional[str]:
+    """Retrieve configured AI SEO Bridge REST base URL (or derive from WORDPRESS_SITE_URL)."""
+    explicit = get_env("WORDPRESS_AI_SEO_API_BASE") or get_env("api_base")
+    if explicit:
+        return explicit.rstrip("/")
+    site_url = get_wordpress_site_url()
+    return f"{site_url}/wp-json/ai-seo/v1" if site_url else None
+
 def get_wordpress_credentials() -> tuple[Optional[str], Optional[str], Optional[str]]:
     """Retrieve WordPress site URL, username, and Application Password without logging."""
     url = get_wordpress_site_url()

@@ -1,0 +1,96 @@
+{
+  "wordpress_integration": {
+    "auth": {
+      "status_code": 200,
+      "user_id": 2,
+      "username": "developerscan"
+    },
+    "categories": {
+      "status_code": 200,
+      "count": 6,
+      "sample": [
+        {
+          "id": 1,
+          "name": "Blog",
+          "slug": "blog"
+        },
+        {
+          "id": 88,
+          "name": "Event Lighting Designs",
+          "slug": "event-lighting-designs"
+        },
+        {
+          "id": 93,
+          "name": "Garden Lights",
+          "slug": "garden-lights"
+        },
+        {
+          "id": 95,
+          "name": "Home &amp; Garden",
+          "slug": "home-garden"
+        },
+        {
+          "id": 83,
+          "name": "Landscape Lighting",
+          "slug": "landscape-lighting"
+        }
+      ]
+    },
+    "tags": {
+      "status_code": 200,
+      "count": 10,
+      "sample": [
+        {
+          "id": 89,
+          "name": "exterior lighting perth"
+        },
+        {
+          "id": 96,
+          "name": "garden lighting"
+        },
+        {
+          "id": 94,
+          "name": "Garden Lights"
+        },
+        {
+          "id": 82,
+          "name": "Landscape Lighting"
+        },
+        {
+          "id": 90,
+          "name": "outdoor led lighting"
+        }
+      ]
+    },
+    "draft_creation": {
+      "status": "SUCCESS",
+      "remote_post_id": 2317,
+      "remote_status": "draft",
+      "is_draft": true
+    },
+    "cleanup": {
+      "deleted_status": 200,
+      "deleted_successfully": true
+    }
+  },
+  "dashboard_apis": {
+    "stats": {
+      "status_code": 200,
+      "ai_observer_active": true,
+      "ai_observer_status": "active",
+      "pending_approvals_count": null,
+      "kpis": {}
+    },
+    "approvals": {
+      "status_code": 200,
+      "pending_count": 0,
+      "approved_count": 0,
+      "rejected_count": 0
+    },
+    "activity": {
+      "status_code": 200,
+      "total_logs": 0,
+      "latest_log": null
+    }
+  }
+}

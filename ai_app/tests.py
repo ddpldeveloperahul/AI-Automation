@@ -1951,6 +1951,52 @@ class SpellingCheckerTestCase(TestCase):
         )
         self.assertEqual(bad_fix.status_code, 400)
 
+    @patch("ai_app.seo_pdf_generator.generate_seo_audit_pdf", return_value={"filename": "Test_SEO.pdf"})
+    @patch("ai_app.agent3.audit_full_website_seo", return_value={"health_score": 100, "status": "healthy", "blueprint_250": {"summary_counts": {"passed": 96}}})
+    @patch("ai_app.speed_optimizer.optimize_wordpress_content_speed_html", return_value={"updated_count": 3})
+    @patch("ai_app.speed_optimizer.optimize_wordpress_media_to_webp", return_value={"optimized_count": 2})
+    @patch("ai_app.spell_checker.fix_wordpress_spelling_mistakes", return_value={"total_fixes_applied": 1})
+    @patch("ai_app.agent3.auto_fix_existing_posts_seo", return_value={"data": {"total_fixed": 4}})
+    def test_full_website_seo_one_click_endpoint(self, _m_yoast, _m_spell, _m_webp, _m_html, _m_audit, _m_pdf):
+        unauth = Client(REMOTE_ADDR="198.51.100.1")
+        with self.settings(DEBUG=False):
+            self.assertIn(unauth.post("/api/seo/run-full-website-seo/").status_code, (401, 403))
+
+        res = self.client.post("/api/seo/run-full-website-seo/", data=json.dumps({}), content_type="application/json")
+        self.assertEqual(res.status_code, 200)
+        body = res.json()
+        self.assertEqual(body["status"], "success")
+        self.assertEqual(body["yoast_fixed"], 4)
+        self.assertEqual(body["spelling_fixed"], 1)
+        self.assertEqual(body["webp_optimized"], 2)
+        self.assertEqual(body["html_speed_updated"], 3)
+        self.assertEqual(body["health_score"], 100)
+        self.assertEqual(body["pdf_view_url"], "/api/seo/audits/Test_SEO.pdf/view/")
+
+    def test_seo_audit_delete_endpoint_removes_pdf_and_enforces_auth(self):
+        import tempfile
+        from ai_app import seo_pdf_generator
+
+        unauth = Client(REMOTE_ADDR="198.51.100.1")
+        with self.settings(DEBUG=False):
+            self.assertIn(unauth.post("/api/seo/audits/sample.pdf/delete/").status_code, (401, 403))
+
+        with tempfile.TemporaryDirectory() as tmpdir, \
+             patch.object(seo_pdf_generator, "get_audits_directory", return_value=tmpdir):
+            pdf_path = os.path.join(tmpdir, "SEO_Audit_Report_TestDel.pdf")
+            json_path = os.path.join(tmpdir, "SEO_Audit_Report_TestDel.json")
+            open(pdf_path, "wb").write(b"%PDF-1.4 test")
+            open(json_path, "w").write("{}")
+
+            res = self.client.post("/api/seo/audits/SEO_Audit_Report_TestDel.pdf/delete/")
+            self.assertEqual(res.status_code, 200)
+            self.assertFalse(os.path.exists(pdf_path))
+            self.assertFalse(os.path.exists(json_path))
+
+            res_404 = self.client.post("/api/seo/audits/SEO_Audit_Report_TestDel.pdf/delete/")
+            self.assertEqual(res_404.status_code, 404)
+
+
 
 
 

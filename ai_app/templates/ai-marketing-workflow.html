@@ -402,6 +402,7 @@ div.sec{margin-top:24px}.sech{display:flex;align-items:flex-end;justify-content:
     <div class="ctrl-group">
       <label class="sw" title="When on, AI drafts publish without waiting for you"><input type="checkbox" id="autoap"><span>Auto-approve content</span></label>
       <button class="btn2 pri" id="runcyc">▶ Run AI cycle now</button>
+      <button class="btn2" id="btn-full-website-seo-top" style="background:linear-gradient(135deg,#2563eb,#1d4ed8);color:#fff;font-weight:700;box-shadow:0 2px 8px rgba(37,99,235,0.28)" onclick="runFullWebsiteSeoUI(this)">🚀 Full Website SEO</button>
       <button class="btn2 ok" style="box-shadow:0 2px 8px rgba(22,163,74,0.25)" onclick="triggerFullSiteAudit()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><span>360° Site SEO Audit</span></button>
       <button class="btn2" id="btn-view-audits-top" style="background:#0f172a;color:#38bdf8;border:1px solid #334155" onclick="openAuditReportsModal()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg><span>Audit PDF Reports (<span id="audit-reports-count-top">0</span>)</span></button>
     </div>
@@ -693,6 +694,7 @@ div.sec{margin-top:24px}.sech{display:flex;align-items:flex-end;justify-content:
           <p style="margin:2px 0 0;font-size:12px;color:var(--muted)">17-Module Audit Matrix · Sitemap & WooCommerce Diagnostics · Live SERP/PAA Competitor Research · Task Ledger & 1-Click Rollback</p>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <button class="btn2 sm" id="btn-full-website-seo-tab" style="background:#2563eb;color:#fff;font-weight:700" onclick="runFullWebsiteSeoUI(this)">🚀 Full Website SEO</button>
           <button class="btn2 sm pri" style="background:#16a34a;color:#fff;font-weight:700" onclick="triggerFullSiteAudit()">🔍 Run 360° Blueprint Audit</button>
           <button class="btn2 sm ok" id="btn-seo-autofix" onclick="triggerSeoAutoFix()">⚡ Auto-Fix Posts, Pages & Products</button>
           <button class="btn2 sm" onclick="fetchBlueprintOverview(true);fetchSeoTaskRecords()">↻ Refresh Blueprint</button>
@@ -1756,6 +1758,9 @@ document.getElementById('play').onclick = play;
                   <a href="${r.download_url}" download class="btn2 sm ok" style="text-decoration:none;display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:700;background:#16a34a;color:#fff" title="Download PDF file to computer">
                     ⬇️ Download PDF
                   </a>
+                  <button type="button" class="btn2 sm" style="background:#dc2626;color:#fff;font-size:11px;font-weight:700" title="Delete this audit report" onclick="deleteAuditReportUI('${esc(r.filename || '')}', this)">
+                    🗑️ Delete
+                  </button>
                 </div>
               </td>
             </tr>
@@ -2629,6 +2634,8 @@ document.getElementById('play').onclick = play;
     }
   };
 
+  const escHtml = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
   window.runSpeedAuditUI = async () => {
     const btn = document.getElementById('btn-speed-audit');
     const box = document.getElementById('speed-optimizer-results');
@@ -2752,6 +2759,71 @@ document.getElementById('play').onclick = play;
       box.innerHTML = `<span style="color:#dc2626">Error fixing spelling mistakes.</span>`;
     } finally {
       if (btn) { btn.disabled = false; btn.textContent = '✅ Fix Spelling Mistakes'; }
+    }
+  };
+
+  window.runFullWebsiteSeoUI = async (btnEl) => {
+    const btns = Array.from(new Set([
+      document.getElementById('btn-full-website-seo-top'),
+      document.getElementById('btn-full-website-seo-tab'),
+      btnEl
+    ].filter(Boolean)));
+    btns.forEach(b => { b.disabled = true; b.textContent = '⏳ Running Full Website SEO…'; });
+    showToast('🚀 Running Complete Website SEO (Yoast + Spelling + WebP + Speed + 360° PDF)…');
+    try {
+      const res = await fetch('/api/seo/run-full-website-seo/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({})
+      });
+      const d = await res.json();
+      if (!res.ok || d.status === 'error') {
+        showToast('⚠️ Full Website SEO error: ' + (d.error || d.message || 'Check server logs'), true);
+        return;
+      }
+      const msg = `✅ Full Website SEO Done! Yoast: ${d.yoast_fixed ?? 0}, Spelling: ${d.spelling_fixed ?? 0}, WebP: ${d.webp_optimized ?? 0}, Lazy-Load: ${d.html_speed_updated ?? 0} | Health: ${d.health_score ?? '—'}/100`;
+      showToast(msg);
+      const box = document.getElementById('speed-optimizer-results');
+      if (box) {
+        const bp = d.blueprint_summary || {};
+        box.innerHTML = `
+          <div><strong>🚀 Full Website SEO Completed:</strong> Yoast Fixed: <b>${d.yoast_fixed ?? 0}</b> · Spelling Fixed: <b>${d.spelling_fixed ?? 0}</b> · WebP Compressed: <b>${d.webp_optimized ?? 0}</b> · Lazy-Load Updated: <b>${d.html_speed_updated ?? 0}</b></div>
+          <div style="margin-top:4px">Health Score: <b>${d.health_score ?? '—'}/100</b> · Blueprint Passed: <b>${bp.passed ?? '—'}</b> · ${d.pdf_view_url ? `<a href="${escHtml(d.pdf_view_url)}" target="_blank" style="color:#2563eb;font-weight:700">📄 Open Updated Before/After PDF Report</a>` : ''}</div>
+        `;
+      }
+      if (typeof fetchBlueprintOverview === 'function') await fetchBlueprintOverview(false);
+      if (typeof fetchSeoTaskRecords === 'function') await fetchSeoTaskRecords();
+      if (typeof fetchAuditReportsCount === 'function') await fetchAuditReportsCount();
+    } catch (e) {
+      console.error(e);
+      showToast('⚠️ Network error running Full Website SEO', true);
+    } finally {
+      btns.forEach(b => { b.disabled = false; b.textContent = '🚀 Full Website SEO'; });
+    }
+  };
+
+  window.deleteAuditReportUI = async (filename, btn) => {
+    if (!filename) return;
+    if (!confirm(`Delete audit report "${filename}"?`)) return;
+    if (btn) { btn.disabled = true; btn.textContent = 'Deleting…'; }
+    try {
+      const res = await fetch(`/api/seo/audits/${encodeURIComponent(filename)}/delete/`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' }
+      });
+      const d = await res.json();
+      if (!res.ok || d.status === 'error') {
+        showToast('⚠️ ' + (d.message || d.error || 'Failed to delete report'), true);
+        if (btn) { btn.disabled = false; btn.textContent = '🗑️ Delete'; }
+        return;
+      }
+      showToast(`🗑️ Deleted ${filename}`);
+      if (typeof fetchAuditReports === 'function') await fetchAuditReports(false);
+      if (typeof fetchAuditReportsCount === 'function') await fetchAuditReportsCount();
+    } catch (e) {
+      console.error(e);
+      showToast('⚠️ Network error deleting report', true);
+      if (btn) { btn.disabled = false; btn.textContent = '🗑️ Delete'; }
     }
   };
 

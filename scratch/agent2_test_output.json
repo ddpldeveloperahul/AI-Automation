@@ -1,0 +1,79 @@
+{
+  "execution_time_seconds": 13.3,
+  "status": "draft_created",
+  "content_id": 21,
+  "task_id": 50,
+  "research": {
+    "topic": "Keyword Growth Strategy for Small Businesses",
+    "audience": "Small business owners seeking to increase website organic traffic and leads",
+    "primary_keyword": "Keyword Growth Strategy",
+    "secondary_keywords": [
+      "Small Business SEO",
+      "Organic Traffic Growth",
+      "SEO Best Practices"
+    ],
+    "outline": [
+      "Introduction",
+      "Understanding Keyword Research",
+      "On-Page SEO Techniques",
+      "Off-Page SEO Strategies",
+      "Measuring Keyword Performance",
+      "Conclusion"
+    ],
+    "key_points": [
+      "Understanding keyword research and its importance",
+      "Implementing on-page and off-page SEO techniques",
+      "Measuring and analyzing keyword performance"
+    ]
+  },
+  "blog_draft": {
+    "title": "Unlocking Growth: A Keyword Strategy for Small Businesses",
+    "slug": "keyword-growth-strategy-small-businesses",
+    "excerpt": "Discover how small businesses can leverage a keyword growth strategy to boost organic traffic and increase leads effectively.",
+    "call_to_action": "Ready to boost your website's traffic? Start implementing these strategies today!",
+    "body_length_chars": 2257,
+    "has_h1": true,
+    "has_h2": true,
+    "body_preview": "# Unlocking Growth: A Keyword Strategy for Small Businesses\n\n## Introduction\nIn today\u2019s digital landscape, small businesses must harness the power of SEO to thrive. A well-crafted keyword growth strategy is essential for increasing organic traffic and generating leads. This guide will walk you through actionable steps to implement an effective keyword strategy tailored for your small business.\n\n##"
+  },
+  "social_and_media": {
+    "image_prompt": "A visually engaging editorial banner featuring a small business owner analyzing data on a laptop, surrounded by keywords and growth charts, with a modern office backdrop.",
+    "image_generated_url": null,
+    "social_copy_seeds_count": 3,
+    "social_seeds": [
+      "\ud83d\ude80 Small business owners! Are you ready to unlock growth? Discover our keyword growth strategy to increase your organic traffic! #SmallBusinessSEO #KeywordStrategy",
+      "\ud83d\udcc8 Want to drive more leads to your small business? Check out our latest blog on keyword growth strategies! Link in bio! #OrganicTraffic #SEO",
+      "\ud83e\uddf5 Thread: 5 actionable steps for small businesses to enhance their keyword growth strategy and boost organic traffic. #SEO #SmallBusiness"
+    ]
+  },
+  "database_verification": {
+    "agent_content_found": true,
+    "db_title": "Unlocking Growth: A Keyword Strategy for Small Businesses",
+    "db_status": "draft_created",
+    "db_brief": {
+      "topic": "Keyword Growth Strategy for Small Businesses",
+      "outline": [
+        "Introduction",
+        "Understanding Keyword Research",
+        "On-Page SEO Techniques",
+        "Off-Page SEO Strategies",
+        "Measuring Keyword Performance",
+        "Conclusion"
+      ],
+      "audience": "Small business owners seeking to increase website organic traffic and leads",
+      "key_points": [
+        "Understanding keyword research and its importance",
+        "Implementing on-page and off-page SEO techniques",
+        "Measuring and analyzing keyword performance"
+      ],
+      "is_fallback": false,
+      "primary_keyword": "Keyword Growth Strategy",
+      "generation_source": "openai_llm",
+      "secondary_keywords": [
+        "Small Business SEO",
+        "Organic Traffic Growth",
+        "SEO Best Practices"
+      ]
+    }
+  }
+}

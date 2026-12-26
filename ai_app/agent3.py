@@ -41,6 +41,7 @@ from ai_app.common import (
     make_api_response, STATUS_NOT_CONFIGURED, STATUS_CONFIGURED,
     STATUS_CONNECTED, STATUS_ERROR, STATUS_PERMISSION_REQUIRED, STATUS_DISABLED,
     get_wordpress_site_url, get_wordpress_credentials, get_wordpress_auth_header, is_wordpress_draft_only,
+    get_ai_seo_bridge_base,
     get_valid_google_access_token, get_site_business_profile, clamp_seo_title, format_to_clean_wordpress_blocks
 )
 
@@ -1858,11 +1859,39 @@ def auto_fix_existing_posts_seo(
             except Exception:
                 pass
 
+        effective_title = (curr_title or title or "").strip()
         needs_kw = not bool(curr_kw)
-        needs_desc = not bool(curr_desc)
-        needs_title = not bool(curr_title) and len(title) > 60
+        needs_desc = (not bool(curr_desc)) or len(curr_desc.strip()) > 160 or len(curr_desc.strip()) < 140
+        needs_title = (not bool(curr_title) and (len(title.strip()) > 60 or len(title.strip()) < 40)) or len(effective_title) > 60 or len(effective_title) < 40
 
         if not (needs_kw or needs_desc or needs_title):
+            bridge_base = get_ai_seo_bridge_base()
+            if bridge_base:
+                try:
+                    bg = requests.get(f"{bridge_base}/seo-meta?post_id={pid}", headers=headers, timeout=API_TIMEOUT)
+                    if bg.status_code == 200:
+                        bdata = bg.json() or {}
+                        if not (bdata.get("meta_keywords") and bdata.get("meta_author") and bdata.get("meta_publisher")):
+                            sp = get_site_business_profile()
+                            site_brand = sp.get("brand_name") or "Perth Garden Lights"
+                            b_kw = curr_kw or effective_title
+                            requests.post(
+                                f"{bridge_base}/seo-meta",
+                                headers=headers,
+                                json={
+                                    "post_id": pid,
+                                    "seo_title": effective_title,
+                                    "meta_description": curr_desc,
+                                    "focus_keyword": b_kw,
+                                    "meta_keywords": bdata.get("meta_keywords") or f"{b_kw}, {site_brand}, {sp.get('city') or 'Perth'}".strip(", "),
+                                    "meta_author": bdata.get("meta_author") or site_brand,
+                                    "meta_publisher": bdata.get("meta_publisher") or f"{site_url}/",
+                                },
+                                timeout=API_TIMEOUT,
+                            )
+                            fixed_posts.append({"id": pid, "url": p.get("link", ""), "seo_title": effective_title, "bridge_head_tags_synced": True})
+                except Exception:
+                    pass
             continue
 
         before_state = {
@@ -1882,9 +1911,9 @@ def auto_fix_existing_posts_seo(
             seo_title = "Outdoor Garden Lights Perth | Perth Garden Lights"
             meta_desc = "Perth Garden Lights provides premium low-voltage garden lighting, custom outdoor design, and professional LED installation across Western Australia."
         elif 'service' in slug or 'what-we-do' in slug:
-            focus_kw = "Landscape Lighting Installation Perth"
+            focus_kw = curr_kw or "Landscape Lighting Installation Perth"
             seo_title = "Landscape Lighting Installation Perth | Expert Services"
-            meta_desc = "Explore expert garden lighting services across Perth: low-voltage LED setups, custom outdoor illumination design, path lighting, and repairs."
+            meta_desc = "Explore expert garden lighting services across Perth: low-voltage LED setups, custom outdoor design, path lighting, and fast repairs. Call us today!"
         elif 'install' in slug:
             focus_kw = "Low Voltage Garden Light Installation Perth"
             seo_title = "Low Voltage Garden Light Installation Perth | 12V Experts"
@@ -1909,30 +1938,74 @@ def auto_fix_existing_posts_seo(
             focus_kw = "Outdoor Lighting Projects Perth Gallery"
             seo_title = "Garden Lighting Projects & Portfolio Perth"
             meta_desc = "Browse our portfolio of completed residential and commercial garden lighting projects across Perth, Mandurah, and Joondalup."
+        elif 'blog' in slug:
+            focus_kw = curr_kw or "Outdoor Lighting Blog Perth"
+            seo_title = "Outdoor Lighting Blog & Design Tips | Perth Garden Lights"
+            meta_desc = "Stay updated with the latest outdoor lighting tips, landscape design ideas, and expert LED advice from Perth Garden Lights across Western Australia."
         elif item_label == "product":
             focus_kw = curr_kw or (" ".join(words[:4]) if words else clean_title[:25])
             if "perth" not in focus_kw.lower() and len(focus_kw) < 35:
                 focus_kw = f"{focus_kw} Perth"
-            seo_title = curr_title or (f"{clean_title[:42]} | Perth Garden Lights" if len(clean_title) > 42 else f"{clean_title} | Perth Garden Lights")
-            meta_desc = curr_desc or f"Shop {clean_title} at Perth Garden Lights. Weatherproof outdoor LED garden lighting built for Australian conditions. Fast WA delivery."
-            if len(meta_desc) > 155:
-                meta_desc = meta_desc[:152] + "..."
+            if needs_title or not curr_title:
+                cand_t = f"{clean_title} | Perth Garden Lights"
+                if len(cand_t) < 42:
+                    cand_t = f"{clean_title} Perth | Perth Garden Lights"
+                if len(cand_t) < 42:
+                    cand_t = f"Buy {clean_title} Perth | Perth Garden Lights"
+                seo_title = clamp_seo_title(cand_t, max_len=59)
+            else:
+                seo_title = curr_title
+            if needs_desc or not curr_desc:
+                base_d = (curr_desc or "").strip().rstrip(".")
+                if len(base_d) >= 40 and len(base_d) < 140:
+                    meta_desc = f"{base_d}. Shop quality outdoor LED garden lighting at Perth Garden Lights WA."
+                else:
+                    meta_desc = f"Shop {clean_title} at Perth Garden Lights. Weatherproof outdoor LED garden lighting engineered for Australian conditions. Fast WA delivery."
+                if len(meta_desc) < 140:
+                    meta_desc = f"{meta_desc.rstrip('.')} across Perth & Western Australia today."
+                if len(meta_desc) > 158:
+                    meta_desc = meta_desc[:155].rsplit(" ", 1)[0] + "..."
+            else:
+                meta_desc = curr_desc
         else:
             focus_kw = curr_kw or (" ".join(words[:3]) if words else clean_title[:20])
             if not curr_kw and "perth" not in focus_kw.lower():
                 focus_kw = f"{focus_kw} Perth"
             if needs_title or not curr_title:
-                seo_title = f"{clean_title} | Perth Garden Lights" if len(clean_title) <= 45 else f"{clean_title[:42].rsplit(' ', 1)[0]} | Perth Garden Lights"
+                cand = f"{clean_title} | Perth Garden Lights" if len(clean_title) <= 38 else f"{clean_title[:36].rsplit(' ', 1)[0]} | Perth Garden Lights"
+                if len(cand) < 40:
+                    cand = f"Outdoor Lighting {clean_title} | Perth Garden Lights"
+                seo_title = cand
             else:
                 seo_title = curr_title
-            if not curr_desc:
-                meta_desc = f"Learn all about {focus_kw.lower()} with Perth Garden Lights. Expert guides, professional tips, and quality lighting installations in WA."
-                if len(meta_desc) > 155:
-                    meta_desc = meta_desc[:152] + "..."
+            if needs_desc or not curr_desc:
+                if curr_desc and len(curr_desc.strip()) > 160:
+                    meta_desc = curr_desc.strip()[:156].rsplit(' ', 1)[0].rstrip('.,;:') + "."
+                elif curr_desc and 50 <= len(curr_desc.strip()) < 140:
+                    meta_desc = f"{curr_desc.strip().rstrip('.')}. Trusted outdoor LED garden lighting solutions across Perth & Western Australia."
+                else:
+                    meta_desc = f"Learn all about {focus_kw.lower()} with Perth Garden Lights. Expert guides, professional outdoor lighting tips, and quality installations across WA."
             else:
                 meta_desc = curr_desc
 
         seo_title = clamp_seo_title(seo_title, 59)
+        if len(seo_title) < 40:
+            seo_title = clamp_seo_title(f"Perth {seo_title}", 59)
+        if len(seo_title) < 40:
+            seo_title = clamp_seo_title(f"Outdoor {seo_title}", 59)
+
+        meta_desc = (meta_desc or "").strip()
+        if len(meta_desc) < 140:
+            pad_phrases = [
+                "Trusted 12V outdoor LED lighting specialists across Perth & Western Australia.",
+                "Contact Perth Garden Lights WA today for expert advice.",
+            ]
+            for ph in pad_phrases:
+                if len(meta_desc) >= 140:
+                    break
+                meta_desc = f"{meta_desc.rstrip('.')}! {ph}".strip()
+        if len(meta_desc) > 158:
+            meta_desc = meta_desc[:155].rsplit(" ", 1)[0].rstrip(".,;:") + "..."
 
         db_updated = False
         try:
@@ -1970,6 +2043,31 @@ def auto_fix_existing_posts_seo(
             if not db_updated:
                 errors.append(f"Post #{pid} exception: {up_exc}")
                 continue
+
+        # Also sync via AI SEO Bridge plugin (/ai-seo/v1/seo-meta) for universal Yoast/RankMath + head tags
+        bridge_base = get_ai_seo_bridge_base()
+        if bridge_base:
+            try:
+                sp = get_site_business_profile()
+                site_brand = sp.get("brand_name") or "Perth Garden Lights"
+                b_res = requests.post(
+                    f"{bridge_base}/seo-meta",
+                    headers=headers,
+                    json={
+                        "post_id": pid,
+                        "seo_title": seo_title,
+                        "meta_description": meta_desc,
+                        "focus_keyword": focus_kw,
+                        "meta_keywords": f"{focus_kw}, {site_brand}".strip(", "),
+                        "meta_author": site_brand,
+                        "meta_publisher": f"{site_url}/",
+                    },
+                    timeout=API_TIMEOUT,
+                )
+                if b_res.status_code in [200, 201]:
+                    api_ok = True
+            except Exception as b_exc:
+                logger.debug(f"Bridge seo-meta note for #{pid}: {b_exc}")
 
         if api_ok or db_updated:
             target_link = p.get("link", "") if p.get("status") == "publish" else ""
@@ -2414,6 +2512,197 @@ def run_agent(package: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
             "advertising_proposal": result.get("advertising_proposal", {})
         }
     }
+
+
+def clear_wordpress_cache_via_bridge() -> Dict[str, Any]:
+    """Triggers Elementor & WordPress cache purge via AI SEO Bridge plugin (/ai-seo/v1/clear-cache)."""
+    bridge_base = get_ai_seo_bridge_base()
+    headers = get_wordpress_auth_header()
+    if not bridge_base or not headers:
+        return {"status": "skipped", "reason": "AI SEO Bridge not configured"}
+    try:
+        r = requests.post(f"{bridge_base}/clear-cache", headers=headers, json={"post_id": None}, timeout=API_TIMEOUT)
+        if r.status_code in (200, 201):
+            return {"status": "success", "data": r.json()}
+        return {"status": "error", "http_status": r.status_code, "detail": r.text[:250]}
+    except Exception as exc:
+        return {"status": "error", "detail": str(exc)}
+
+
+def fix_elementor_h1_hierarchy_via_bridge(max_pages: int = 30) -> Dict[str, Any]:
+    """
+    Inspects published WordPress pages built with Elementor via /ai-seo/v1/elementor-inspect.
+    Ensures exactly 1 H1 heading per page (promotes main heading if 0 H1s; demotes extra H1s to H2).
+    """
+    bridge_base = get_ai_seo_bridge_base()
+    site_url = (get_wordpress_site_url() or "").rstrip("/")
+    headers = get_wordpress_auth_header()
+    if not bridge_base or not site_url or not headers:
+        return {"status": "skipped", "fixed_count": 0, "reason": "Bridge or WP credentials missing"}
+
+    fixed_pages: List[Dict[str, Any]] = []
+    errors: List[str] = []
+    try:
+        rp = requests.get(f"{site_url}/wp-json/wp/v2/pages?status=publish&per_page={min(max_pages, 50)}", headers=headers, timeout=API_TIMEOUT)
+        pages = rp.json() if rp.status_code == 200 and isinstance(rp.json(), list) else []
+    except Exception as exc:
+        return {"status": "error", "fixed_count": 0, "errors": [str(exc)]}
+
+    from ai_app.models import SeoTaskRecord
+
+    for pg in pages:
+        pid = pg.get("id")
+        if not pid:
+            continue
+        try:
+            ri = requests.get(f"{bridge_base}/elementor-inspect?post_id={pid}", headers=headers, timeout=API_TIMEOUT)
+            if ri.status_code != 200:
+                continue
+            headings = (ri.json() or {}).get("headings") or []
+            if not headings:
+                continue
+            h1_nodes = [h for h in headings if str(h.get("tag", "")).lower() == "h1"]
+            updates = []
+            if len(h1_nodes) == 0:
+                candidate = next((h for h in headings if str(h.get("text", "")).strip()), headings[0])
+                updates.append({"element_id": candidate["element_id"], "tag": "h1"})
+            elif len(h1_nodes) > 1:
+                for extra in h1_nodes[1:]:
+                    updates.append({"element_id": extra["element_id"], "tag": "h2"})
+            if not updates:
+                continue
+
+            ru = requests.post(
+                f"{bridge_base}/elementor-update",
+                headers=headers,
+                json={"post_id": pid, "heading_updates": updates, "clear_cache": True},
+                timeout=API_TIMEOUT,
+            )
+            if ru.status_code in (200, 201):
+                fixed_pages.append({"post_id": pid, "url": pg.get("link", ""), "updates": updates})
+                try:
+                    SeoTaskRecord.objects.create(
+                        capability_id=26,
+                        capability_name="Elementor H1 Heading Hierarchy Auto-Fix",
+                        module_name="02. Advanced On-Page SEO & Search Intent",
+                        site_url=site_url,
+                        target_url=pg.get("link") or f"{site_url}/?page_id={pid}",
+                        wp_post_id=int(pid),
+                        page_type="page",
+                        finding=f"Adjusted Elementor headings ({len(h1_nodes)} H1 -> 1 H1).",
+                        why_it_matters="Exactly one H1 tag per page establishes clear topical hierarchy for search engines.",
+                        priority="high",
+                        proposed_action="Verify single H1 in SEO extension.",
+                        approval_status="approved",
+                        execution_status="executed",
+                        before_state={"h1_count": len(h1_nodes), "headings": headings[:5]},
+                        after_state={"h1_count": 1, "updates_applied": updates},
+                    )
+                except Exception:
+                    pass
+            else:
+                errors.append(f"Page #{pid} elementor-update HTTP {ru.status_code}")
+        except Exception as exc:
+            errors.append(f"Page #{pid} inspect/update failed: {exc}")
+
+    return {"status": "success", "fixed_count": len(fixed_pages), "fixed_pages": fixed_pages, "errors": errors}
+
+
+def ensure_local_business_schema_via_bridge() -> Dict[str, Any]:
+    """Ensures global LocalBusiness JSON-LD schema is populated via /ai-seo/v1/schema if missing."""
+    bridge_base = get_ai_seo_bridge_base()
+    site_url = (get_wordpress_site_url() or "").rstrip("/")
+    headers = get_wordpress_auth_header()
+    if not bridge_base or not site_url or not headers:
+        return {"status": "skipped", "updated": False}
+
+    try:
+        rg = requests.get(f"{bridge_base}/schema?scope=global", headers=headers, timeout=API_TIMEOUT)
+        if rg.status_code == 200 and (rg.json() or {}).get("schema_json"):
+            return {"status": "already_present", "updated": False}
+    except Exception:
+        pass
+
+    sp = get_site_business_profile()
+    schema_payload = {
+        "@context": "https://schema.org",
+        "@type": "LocalBusiness",
+        "name": sp.get("brand_name") or "Perth Garden Lights",
+        "url": f"{site_url}/",
+        "areaServed": sp.get("city") or "Perth, Western Australia",
+    }
+    try:
+        rp = requests.post(
+            f"{bridge_base}/schema",
+            headers=headers,
+            json={"scope": "global", "schema_json": schema_payload},
+            timeout=API_TIMEOUT,
+        )
+        if rp.status_code in (200, 201):
+            return {"status": "success", "updated": True, "schema": schema_payload}
+        return {"status": "error", "updated": False, "http_status": rp.status_code}
+    except Exception as exc:
+        return {"status": "error", "updated": False, "detail": str(exc)}
+
+
+def fix_product_categories_seo_via_bridge() -> Dict[str, Any]:
+    """Updates Yoast SEO title and meta description on all WooCommerce product categories via /ai-seo/v1/term-meta."""
+    bridge_base = get_ai_seo_bridge_base()
+    site_url = (get_wordpress_site_url() or "").rstrip("/")
+    headers = get_wordpress_auth_header()
+    if not bridge_base or not site_url or not headers:
+        return {"status": "skipped", "updated_count": 0}
+
+    sp = get_site_business_profile()
+    brand = sp.get("brand_name") or "Perth Garden Lights"
+    updated = []
+    errors = []
+    try:
+        cats = requests.get(f"{site_url}/wp-json/wp/v2/product_cat?per_page=100", headers=headers, timeout=API_TIMEOUT).json()
+        if not isinstance(cats, list):
+            return {"status": "error", "updated_count": 0, "errors": ["Invalid product_cat response"]}
+    except Exception as exc:
+        return {"status": "error", "updated_count": 0, "errors": [str(exc)]}
+
+    for c in cats:
+        tid = c.get("id")
+        cname = str(c.get("name") or "").strip()
+        cdesc = str(c.get("description") or "").strip()
+        if not tid or not cname:
+            continue
+        seo_t = clamp_seo_title(f"{cname} Perth | {brand}", max_len=59)
+        if len(seo_t) < 42:
+            seo_t = clamp_seo_title(f"Shop {cname} Perth | {brand}", max_len=59)
+        meta_d = cdesc if 140 <= len(cdesc) <= 158 else f"Shop {cname} at {brand}. Weatherproof 12V low-voltage outdoor LED garden lighting engineered for Perth & WA homes. Fast delivery!"
+        if len(meta_d) < 140:
+            meta_d = f"{meta_d.rstrip('.')}! Shop online at {brand} WA today."
+        if len(meta_d) < 140:
+            meta_d = f"{meta_d.rstrip('.')}! Built for Australian gardens."
+        if len(meta_d) > 158:
+            meta_d = meta_d[:155].rsplit(" ", 1)[0].rstrip(".,;:") + "..."
+
+        try:
+            requests.post(f"{site_url}/wp-json/wp/v2/product_cat/{tid}", headers=headers, json={"description": meta_d}, timeout=API_TIMEOUT)
+            r = requests.post(
+                f"{bridge_base}/term-meta",
+                headers=headers,
+                json={
+                    "term_id": tid,
+                    "taxonomy": "product_cat",
+                    "seo_title": seo_t,
+                    "meta_description": meta_d,
+                    "focus_keyword": f"{cname} Perth",
+                },
+                timeout=API_TIMEOUT,
+            )
+            if r.status_code in (200, 201):
+                updated.append({"term_id": tid, "name": cname, "seo_title": seo_t})
+            else:
+                errors.append(f"Term #{tid} HTTP {r.status_code}")
+        except Exception as exc:
+            errors.append(f"Term #{tid}: {exc}")
+
+    return {"status": "success", "updated_count": len(updated), "updated": updated, "errors": errors}
 
 
 if __name__ == "__main__":

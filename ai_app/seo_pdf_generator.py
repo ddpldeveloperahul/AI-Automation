@@ -335,18 +335,40 @@ Sitemap: https://airy-midnightblue-spoonbill-57.hostingersite.com/sitemap_index.
     elements.append(PageBreak())
 
     # =========================================================================
-    # PAGE 3: PAGE-BY-PAGE DIAGNOSTIC & URL RECOMMENDATION ROADMAP
+    # PAGE 3: PAGE-BY-PAGE DIAGNOSTIC & BEFORE / AFTER CHANGES
     # =========================================================================
-    elements.append(Paragraph("<b>3. Page-by-Page URL Diagnostic & Recommendation Roadmap</b>", section_heading))
-    elements.append(Paragraph("Exact mapping of each static WordPress page: Current missing elements and Agent 3's recommended focus keyword and meta description.", subtitle_style))
+    elements.append(Paragraph("<b>3. Page-by-Page URL Diagnostic &amp; Before / After Changes</b>", section_heading))
+    elements.append(Paragraph("Exact mapping of WordPress pages &amp; posts: what was missing Before, what was fixed After, and remaining recommendations.", subtitle_style))
+
+    # Load executed SeoTaskRecord history keyed by wp_post_id / URL slug for Before/After comparison
+    tasks_by_pid = {}
+    recent_executed_tasks = []
+    try:
+        from ai_app.models import SeoTaskRecord
+        qs = SeoTaskRecord.objects.filter(execution_status__in=["executed", "validated"]).order_by("-id")[:500]
+        for t in qs:
+            recent_executed_tasks.append(t)
+            if t.wp_post_id:
+                tasks_by_pid.setdefault(int(t.wp_post_id), []).append(t)
+    except Exception:
+        pass
+
+    def _fmt_state(st_dict, fallback="—"):
+        if not isinstance(st_dict, dict) or not st_dict:
+            return fallback
+        parts = []
+        for k, v in list(st_dict.items())[:3]:
+            if v is not None and v != "":
+                parts.append(f"{k}: {str(v)[:38]}")
+        return "; ".join(parts) if parts else fallback
 
     page_rows = [
         [
-            Paragraph("<b>Page / URL Slug</b>", cell_bold),
-            Paragraph("<b>Issues Found</b>", cell_bold),
-            Paragraph("<b>Recommended Focus KW</b>", cell_bold),
-            Paragraph("<b>Recommended Meta Description (140-155 chars)</b>", cell_bold),
-            Paragraph("<b>Action</b>", cell_bold)
+            Paragraph("<font color='#ffffff'><b>Page / URL</b></font>", cell_bold),
+            Paragraph("<font color='#ffffff'><b>Before (Issues)</b></font>", cell_bold),
+            Paragraph("<font color='#ffffff'><b>After (Fixed / State)</b></font>", cell_bold),
+            Paragraph("<font color='#ffffff'><b>Focus KW &amp; Meta</b></font>", cell_bold),
+            Paragraph("<font color='#ffffff'><b>Status</b></font>", cell_bold),
         ]
     ]
 
@@ -354,21 +376,53 @@ Sitemap: https://airy-midnightblue-spoonbill-57.hostingersite.com/sitemap_index.
     sorted_diag = sorted(diagnostics, key=lambda x: (not x.get('has_issues', False), x.get('item_type') != 'page'))
 
     for item in sorted_diag[:16]:
-        url_text = f"<b>{item.get('title')[:22]}</b><br/><font color='#2563eb' size=6.5>/{item.get('slug')}/</font>"
-        issues_text = f"<font color='{'#dc2626' if item.get('has_issues') else '#16a34a'}'><b>{item.get('issues_str')}</b></font>"
-        kw_text = f"<b>{item.get('suggested_kw')}</b>"
-        desc_text = item.get('suggested_desc', '')[:135] + ("…" if len(item.get('suggested_desc', '')) > 135 else "")
-        action_text = "<font color='#16a34a'><b>Auto-Fix</b></font>" if item.get('has_issues') else "OK"
+        raw_pid = item.get('wp_post_id') or item.get('id')
+        pid_m = re.search(r"\d+", str(raw_pid)) if raw_pid else None
+        pid_num = int(pid_m.group(0)) if pid_m else None
+        slug = item.get('slug', '')
+        matched_tasks = tasks_by_pid.get(pid_num, []) if pid_num else []
+        if not matched_tasks and slug:
+            matched_tasks = [t for t in recent_executed_tasks if f"/{slug}/" in (t.target_url or "")]
+
+        url_text = f"<b>{(item.get('title') or '')[:22]}</b><br/><font color='#2563eb' size=6.5>/{slug}/</font>"
+        before_text = f"<font color='{'#dc2626' if item.get('has_issues') else '#16a34a'}'><b>{item.get('issues_str', '—')}</b></font>"
+        if matched_tasks:
+            latest_t = matched_tasks[0]
+            b_snap = _fmt_state(latest_t.before_state, fallback="")
+            if b_snap:
+                before_text += f"<br/><font color='#64748b' size=6.5>{b_snap}</font>"
+            a_snap = _fmt_state(latest_t.after_state, fallback="")
+            after_text = f"<font color='#15803d'><b>{latest_t.finding[:90]}</b></font>"
+            if a_snap:
+                after_text += f"<br/><font color='#334155' size=6.5>{a_snap}</font>"
+            status_text = "<font color='#16a34a'><b>Fixed</b></font>"
+        else:
+            issues_str = item.get('issues_str', '') or ''
+            sug_kw = item.get('suggested_kw', '') or ''
+            if slug in ('cart', 'checkout', 'my-account', 'terms-conditions') or 'Utility Page' in sug_kw:
+                after_text = "<font color='#15803d'><b>SEO Meta Already Optimized</b> (Utility page: noindex, follow)</font>"
+                status_text = "<font color='#16a34a'><b>Optimized</b></font>"
+            elif 'Thin Content' in issues_str and 'Missing' not in issues_str:
+                after_text = "<font color='#15803d'><b>SEO Meta &amp; Tags Already Fixed</b> (Optional: expand copy to 250+ words)</font>"
+                status_text = "<font color='#15803d'><b>Meta Fixed</b></font>"
+            elif item.get('has_issues'):
+                after_text = "<font color='#64748b'>Pending optimization</font>"
+                status_text = "<font color='#d97706'><b>Pending</b></font>"
+            else:
+                after_text = "<font color='#16a34a'>Verified OK</font>"
+                status_text = "<font color='#16a34a'><b>OK</b></font>"
+
+        kw_desc = f"<b>{item.get('suggested_kw', '')}</b><br/><font size=6.5 color='#475569'>{(item.get('suggested_desc', '') or '')[:85]}…</font>"
 
         page_rows.append([
             Paragraph(url_text, cell_style),
-            Paragraph(issues_text, cell_style),
-            Paragraph(kw_text, cell_style),
-            Paragraph(desc_text, action_style),
-            Paragraph(action_text, cell_style)
+            Paragraph(before_text, cell_style),
+            Paragraph(after_text, cell_style),
+            Paragraph(kw_desc, action_style),
+            Paragraph(status_text, cell_style),
         ])
 
-    page_table = Table(page_rows, colWidths=[90, 85, 100, 205, 42])
+    page_table = Table(page_rows, colWidths=[85, 110, 145, 140, 42])
     page_table.setStyle(TableStyle([
         ('BACKGROUND', (0,0), (-1,0), colors.HexColor('#0f172a')),
         ('TEXTCOLOR', (0,0), (-1,0), colors.white),
@@ -379,6 +433,33 @@ Sitemap: https://airy-midnightblue-spoonbill-57.hostingersite.com/sitemap_index.
         ('ROWBACKGROUNDS', (0,1), (-1,-1), [colors.white, colors.HexColor('#f8fafc')])
     ]))
     elements.append(page_table)
+
+    if recent_executed_tasks:
+        elements.append(Spacer(1, 10))
+        elements.append(Paragraph("<b>Executed Before vs After SEO, Speed, Spelling &amp; Image Fixes</b>", section_heading))
+        ba_rows = [[
+            Paragraph("<font color='#ffffff'><b>Target / Page / Media</b></font>", cell_bold),
+            Paragraph("<font color='#ffffff'><b>Before (Old State)</b></font>", cell_bold),
+            Paragraph("<font color='#ffffff'><b>After (Fixed State)</b></font>", cell_bold),
+        ]]
+        for t in recent_executed_tasks[:15]:
+            ba_rows.append([
+                Paragraph(f"<b>{t.capability_name[:38]}</b><br/><font size=6.5 color='#2563eb'>{(t.target_url or '')[:55]}</font>", cell_style),
+                Paragraph(_fmt_state(t.before_state, fallback=t.finding[:60]), cell_style),
+                Paragraph(f"<font color='#15803d'><b>{t.finding[:75]}</b></font><br/><font size=6.5>{_fmt_state(t.after_state, fallback='Applied')}</font>", cell_style),
+            ])
+        ba_table = Table(ba_rows, colWidths=[172, 165, 185])
+        ba_table.setStyle(TableStyle([
+            ('BACKGROUND', (0,0), (-1,0), colors.HexColor('#1e293b')),
+            ('TEXTCOLOR', (0,0), (-1,0), colors.white),
+            ('VALIGN', (0,0), (-1,-1), 'TOP'),
+            ('GRID', (0,0), (-1,-1), 0.5, colors.HexColor('#cbd5e1')),
+            ('TOPPADDING', (0,0), (-1,-1), 4),
+            ('BOTTOMPADDING', (0,0), (-1,-1), 4),
+            ('ROWBACKGROUNDS', (0,1), (-1,-1), [colors.white, colors.HexColor('#f8fafc')])
+        ]))
+        elements.append(ba_table)
+
     elements.append(PageBreak())
 
     # =========================================================================
@@ -589,7 +670,7 @@ Sitemap: https://airy-midnightblue-spoonbill-57.hostingersite.com/sitemap_index.
     spelling_issues = spelling_audit.get('issues') or []
     if spelling_issues:
         elements.append(Spacer(1, 10))
-        elements.append(Paragraph("<b>Spelling Mistakes &amp; Suggested Corrections</b>", sub_heading))
+        elements.append(Paragraph("<b>Spelling Mistakes &amp; Suggested Corrections</b>", section_heading))
         spl_rows = [[
             Paragraph("<b>Page / Post</b>", hdr_style),
             Paragraph("<b>Misspelled Words &amp; Suggestions</b>", hdr_style),

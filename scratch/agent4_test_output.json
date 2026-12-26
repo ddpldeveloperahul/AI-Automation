@@ -1,0 +1,104 @@
+{
+  "social_drafts": {
+    "execution_time_seconds": 0.01,
+    "platforms_generated": [
+      "LinkedIn",
+      "YouTube",
+      "Facebook",
+      "Instagram"
+    ],
+    "draft_records_count": 4,
+    "draft_safety_verified": true,
+    "details": {
+      "LinkedIn": {
+        "id": 87,
+        "status": "draft",
+        "is_draft_only": true,
+        "post_text_snippet": "How fast does your team respond to inbound enquiries?\n\nIn our latest analysis, 'Keyword Growth Strategy for Small Busine",
+        "hashtags": [
+          "#Leadership",
+          "#B2BMarketing",
+          "#MarketingAutomation",
+          "#CRM"
+        ]
+      },
+      "YouTube": {
+        "id": 88,
+        "status": "draft",
+        "is_draft_only": true,
+        "post_text_snippet": "Keyword Growth Strategy for Small Businesses | Complete Marketing Automation Walkthrough\n\nIn this video, we break down s",
+        "hashtags": [
+          "#MarketingTutorial",
+          "#CRMSetup",
+          "#LeadGeneration"
+        ]
+      },
+      "Facebook": {
+        "id": 85,
+        "status": "draft",
+        "is_draft_only": true,
+        "post_text_snippet": "\ud83d\udce2 New Insights: Keyword Growth Strategy for Small Businesses!\n\nStruggling with slow lead follow-up? Discover how Dr. Des",
+        "hashtags": [
+          "#MarketingAutomation",
+          "#BusinessGrowth",
+          "#CRMSoftware"
+        ]
+      },
+      "Instagram": {
+        "id": 86,
+        "status": "draft",
+        "is_draft_only": true,
+        "post_text_snippet": "Speed to lead is everything in 2026. \u26a1\n\nDid you know leads contacted in 5 minutes are 21x more likely to convert?\n\nKeywo",
+        "hashtags": [
+          "#marketing",
+          "#crm",
+          "#salesfunnel",
+          "#automation",
+          "#leadgen"
+        ]
+      }
+    }
+  },
+  "customer_enquiries": {
+    "execution_time_seconds": 0.0,
+    "enquiries_tested_count": 3,
+    "replies_created_in_db": 3,
+    "urgent_complaint_escalated": true,
+    "reply_safety_guaranteed": true,
+    "details": [
+      {
+        "id": 18,
+        "customer_message": "Hello, I want to know more about your marketing services.",
+        "suggested_reply": "Hello Aarav Sharma, thank you for contacting Dr. Design Technology! We have received your query regarding 'Hello, I want to know more about ",
+        "intent": "general_inquiry",
+        "lead_priority": "medium",
+        "needs_human_escalation": false,
+        "escalation_reason": "",
+        "send_status": "not_sent_human_review_required",
+        "safety_verified": true
+      },
+      {
+        "id": 19,
+        "customer_message": "How much do your marketing services cost?",
+        "suggested_reply": "Hello Neha Kapoor, thank you for your interest in our Marketing Automation services! We would be delighted to share our package details. Wou",
+        "intent": "pricing_inquiry",
+        "lead_priority": "high",
+        "needs_human_escalation": false,
+        "escalation_reason": "",
+        "send_status": "not_sent_human_review_required",
+        "safety_verified": true
+      },
+      {
+        "id": 20,
+        "customer_message": "I am very disappointed with your service. Nobody has responded to my complaint.",
+        "suggested_reply": "Hello Rajesh Gupta, thank you for reaching out. We take this matter seriously. A senior manager from Dr. Design Technology has been alerted ",
+        "intent": "complaint",
+        "lead_priority": "urgent",
+        "needs_human_escalation": true,
+        "escalation_reason": "Customer expressed strong dissatisfaction or complaint",
+        "send_status": "not_sent_human_review_required",
+        "safety_verified": true
+      }
+    ]
+  }
+}
